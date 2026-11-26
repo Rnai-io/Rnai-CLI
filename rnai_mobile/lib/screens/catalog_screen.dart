@@ -27,11 +27,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
   List<ScholarRecord> _results = [];
   bool _isLoading = true;
 
+  static const _methodLabel = {
+    'r_and_d': 'วิจัยและพัฒนา (R&D)',
+    'survey': 'วิจัยเชิงสำรวจ',
+    'experimental': 'วิจัยเชิงทดลอง',
+  };
+
   static const _workTypes = [
-    ('both', 'ทั้งหมด (482)'),
-    ('institutional', 'งานวิจัยสถาบัน/คณาจารย์ (442)'),
-    ('is', 'IS แผน ข (39)'),
-    ('thesis', 'วิทยานิพนธ์ แผน ก (1)'),
+    ('both', 'ทั้งหมด (794)'),
+    ('is', 'IS แผน ข (351)'),
+    ('thesis', 'วพ. แผน ก (1)'),
+    ('institutional', 'คณาจารย์ (442)'),
   ];
 
   @override
@@ -240,7 +246,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     _metaRow(Icons.person_outline_rounded, 'ผู้วิจัย', r.author),
                     _metaRow(Icons.school_outlined, 'ที่ปรึกษา', r.advisorDisplay),
                     _metaRow(Icons.account_tree_outlined, 'สาขาวิชา', r.program.isEmpty ? '-' : r.program),
-                    if (r.methodology.isNotEmpty) _metaRow(Icons.science_outlined, 'วิธีวิจัย', r.methodology),
+                    if (r.methodology.isNotEmpty)
+                      _metaRow(Icons.science_outlined, 'วิธีวิจัย', _methodLabel[r.methodology] ?? r.methodology),
                     if (r.domain.isNotEmpty) _metaRow(Icons.category_outlined, 'ขอบข่าย', r.domain),
                   ],
                 ),

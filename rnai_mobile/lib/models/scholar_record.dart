@@ -99,6 +99,9 @@ class ScholarRecord {
   bool get isEdTech {
     final prog = program.toLowerCase();
     final title = titleTh.toLowerCase();
-    return prog.contains('เทคโนโลยีและสื่อสารการศึกษา') || title.contains('เทคโนโลยีและสื่อสารการศึกษา');
+    // STOUIR บันทึกงาน IS ของแขนงนี้เป็นสาขา "ศึกษาศาสตร์" แต่ระบุแขนงไว้ในช่อง Subject
+    return prog.contains('เทคโนโลยีและสื่อสารการศึกษา') ||
+        title.contains('เทคโนโลยีและสื่อสารการศึกษา') ||
+        keywordsTh.any((k) => k.contains('เทคโนโลยีและสื่อสารการศึกษา'));
   }
 }

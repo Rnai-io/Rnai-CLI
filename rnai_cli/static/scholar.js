@@ -399,7 +399,7 @@ function renderResultsTable(items) {
   let html = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
       <button class="btn-xs" onclick="sendTableToChat()" style="background:var(--accent-tint); color:var(--brand); border:1px solid var(--accent); font-weight:600;" title="ส่งผลการค้นหานี้ไปแสดงเป็นตารางในหน้าต่างสนทนา">📋 ส่งตารางเข้าแชท</button>
-      <a href="catalog?q=${queryStr}" target="_blank" class="link-handle" style="font-size:11px;">เปิดในทำเนียบ (482 รายการ) ↗</a>
+      <a href="catalog?q=${queryStr}" target="_blank" class="link-handle" style="font-size:11px;">เปิดในทำเนียบ (794 รายการ) ↗</a>
     </div>
     <div class="table-wrap">
       <table class="scholar-table">

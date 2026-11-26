@@ -159,7 +159,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
               ),
             ),
             const Divider(height: 28),
-            Text('Rnai Scholar 1.1.0 · คลังในเครื่อง 482 เรื่อง · คู่มือ 61 เรื่อง',
+            Text('Rnai Scholar 1.1.0 · คลังในเครื่อง 794 เรื่อง · คู่มือ 61 เรื่อง',
                 style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
           ],
         ),

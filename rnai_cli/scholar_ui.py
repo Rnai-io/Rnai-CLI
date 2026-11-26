@@ -238,7 +238,7 @@ _FULL_ARCHIVE: list | None = None
 
 def _full_archive() -> list:
     """คลังทุกสาขา (2,705 ระเบียน) — งาน IS ของแขนงเทคโนโลยีฯ ส่วนใหญ่ STOUIR บันทึกสาขาเป็น
-    "ศึกษาศาสตร์" จึงไม่อยู่ในคลัง 482 เรื่อง การค้นตามอาจารย์ที่ปรึกษาต้องใช้คลังนี้ถึงจะครบ"""
+    "ศึกษาศาสตร์" — การค้นตามอาจารย์ที่ปรึกษาใช้คลังนี้ เพื่อให้ได้ครบทุกแขนงที่อาจารย์ดูแล"""
     global _FULL_ARCHIVE
     if _FULL_ARCHIVE is None:
         f = Path(__file__).parent / "scholar_archive_2705.json"
@@ -289,8 +289,8 @@ def _advisor_fast_path(text: str, session_id: str) -> dict | None:
                       "reason": "fast_path", "result_summary": f"พบ {len(rows)} ระเบียน"})
         parts.append(f"**ผลงานที่มี {name} เป็นอาจารย์ที่ปรึกษา — พบ {len(rows)} เรื่อง**")
         if in_scope != len(rows):
-            parts.append(f"_(อยู่ในคลังแขนงเทคโนโลยีฯ 482 เรื่อง {in_scope} เรื่อง · ที่เหลือ STOUIR "
-                         "บันทึกสาขาเป็น \"ศึกษาศาสตร์\")_")
+            parts.append(f"_(เป็นงานของแขนงเทคโนโลยีและสื่อสารการศึกษา {in_scope} เรื่อง · "
+                         f"อีก {len(rows) - in_scope} เรื่อง STOUIR ไม่ได้ระบุแขนงนี้)_")
         parts.append("")
         for i, r in enumerate(rows, 1):
             url = r.get("fulltext_url") or ""
@@ -491,6 +491,7 @@ class ScholarHandler(BaseHTTPRequestHandler):
                     "dom": r.get("domain"),
                     "u": r.get("fulltext_url"),
                     "p": r.get("program", ""),
+                    "e": r.get("edtech_evidence", []),
                 })
             return self._json(light)
 

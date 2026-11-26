@@ -5,7 +5,7 @@
   <script src="stou-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ทำเนียบและสารบัญงานวิจัย แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 (482 รายการ)</title>
+<title>ทำเนียบและสารบัญงานวิจัย แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 (794 รายการ)</title>
 <link rel="icon" type="image/png" href="oet_logo_gold.png">
 <link rel="apple-touch-icon" href="oet_logo_gold.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -142,18 +142,18 @@ tr:hover td { background: var(--bg); }
   <div style="display:flex; align-items:center; gap:12px;">
     <img src="oet_logo_gold.png" width="38" height="32" alt="OET STOU" style="object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35)); flex-shrink:0;">
     <div class="brand">
-      <h1>📚 ทำเนียบงานวิจัย แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 (482 ระเบียน)</h1>
+      <h1>📚 ทำเนียบงานวิจัย แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 (794 ระเบียน)</h1>
       <p>แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา · สำนักบัณฑิตศึกษา มหาวิทยาลัยสุโขทัยธรรมาธิราช</p>
     </div>
   </div>
   <div class="nav-seg" role="navigation" aria-label="เมนูหลัก">
     <a href="scholar.html" class="nav-pill">💬 ผู้ช่วยสืบค้น</a>
-    <a href="catalog" class="nav-pill active">📚 ทำเนียบ 482 เรื่อง</a>
+    <a href="catalog" class="nav-pill active">📚 ทำเนียบ 794 เรื่อง</a>
     <a href="guide" class="nav-pill">📖 คู่มือ 13 หมวดหมู่ (61 เรื่อง)</a>
   </div>
   <div class="header-actions">
     <a href="edtech_stou_2555_2569.csv" download="edtech_stou_2555_2569.csv" class="btn btn-primary" style="background:var(--ok);">
-      📥 ดาวน์โหลด Excel (482 รายการ)
+      📥 ดาวน์โหลด Excel (794 รายการ)
     </a>
   </div>
 </header>
@@ -162,7 +162,7 @@ tr:hover td { background: var(--bg); }
   <!-- ภาพรวมสถิติ -->
   <div class="stats-grid">
     <div class="stat-card">
-      <div class="stat-val" id="cntTotal">482</div>
+      <div class="stat-val" id="cntTotal">794</div>
       <div class="stat-lbl" id="lblStatScope">ระเบียนแขนงเทคโนโลยีและสื่อสารการศึกษา (พ.ศ. 2555–2569)</div>
     </div>
     <div class="stat-card">
@@ -170,7 +170,7 @@ tr:hover td { background: var(--bg); }
       <div class="stat-lbl">งานวิจัยสถาบัน / โครงการวิจัยคณาจารย์</div>
     </div>
     <div class="stat-card">
-      <div class="stat-val" id="cntIS" style="color:var(--gold);">39</div>
+      <div class="stat-val" id="cntIS" style="color:var(--gold);">351</div>
       <div class="stat-lbl">การศึกษาค้นคว้าอิสระ (IS - แผน ข)</div>
     </div>
     <div class="stat-card">
@@ -187,7 +187,7 @@ tr:hover td { background: var(--bg); }
       </div>
       <div>
         <select id="fType" onchange="filterData()">
-          <option value="">ทุกประเภทงาน (482 รายการ)</option>
+          <option value="">ทุกประเภทงาน (794 รายการ)</option>
           <option value="institutional">งานวิจัยสถาบัน/โครงการวิจัยของคณาจารย์ (442 เรื่อง)</option>
           <option value="is">การศึกษาค้นคว้าอิสระ แผน ข (39 เรื่อง)</option>
           <option value="thesis">วิทยานิพนธ์ แผน ก (1 เรื่อง)</option>
@@ -225,7 +225,7 @@ tr:hover td { background: var(--bg); }
 
   <!-- แถบระบุจำนวนผลลัพธ์และการแบ่งหน้า (ด้านบน) -->
   <div class="page-bar">
-    <div>พบ <strong id="lblFilteredCount" style="color:var(--brand);">0</strong> รายการ (กำลังแสดงรายการที่ <span id="lblRange">0</span> จากคลังทั้งหมด <span id="lblTotalCount">482</span> รายการ)</div>
+    <div>พบ <strong id="lblFilteredCount" style="color:var(--brand);">0</strong> รายการ (กำลังแสดงรายการที่ <span id="lblRange">0</span> จากคลังทั้งหมด <span id="lblTotalCount">794</span> รายการ)</div>
     <div class="page-acts">
       <label for="selPageSize" style="font-size:12px; color:var(--sub);">แสดงต่อหน้า:</label>
       <select id="selPageSize" onchange="changePageSize(this.value)" style="width:auto; padding:4px 8px; font-size:12px;">
@@ -255,14 +255,14 @@ tr:hover td { background: var(--bg); }
         </tr>
       </thead>
       <tbody id="tblBody">
-        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--sub);">กำลังโหลดข้อมูล 482 รายการ…</td></tr>
+        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--sub);">กำลังโหลดข้อมูล 794 รายการ…</td></tr>
       </tbody>
     </table>
   </div>
 
   <!-- แถบระบุจำนวนผลลัพธ์และการแบ่งหน้า (ด้านล่าง) -->
   <div class="page-bar" style="margin-top: 14px;">
-    <div>พบ <strong id="lblFilteredCountBottom" style="color:var(--brand);">0</strong> รายการ (กำลังแสดงรายการที่ <span id="lblRangeBottom">0</span> จากคลังทั้งหมด <span id="lblTotalCountBottom">482</span> รายการ)</div>
+    <div>พบ <strong id="lblFilteredCountBottom" style="color:var(--brand);">0</strong> รายการ (กำลังแสดงรายการที่ <span id="lblRangeBottom">0</span> จากคลังทั้งหมด <span id="lblTotalCountBottom">794</span> รายการ)</div>
     <div class="page-acts">
       <button class="btn" onclick="prevPage()" id="btnPrevBottom">◀ ย้อนกลับ</button>
       <span id="lblPageBottom" style="font-weight:600;">หน้า 1 / 1</span>
@@ -297,6 +297,7 @@ const METHOD_LABEL = {
 };
 
 function isEdTech(d) {
+  if (d.e && d.e.length) return true;   // หลักฐานแขนงจากช่อง Subject/program ของ STOUIR
   if (d.p === 'เทคโนโลยีและสื่อสารการศึกษา') return true;
   const text = `${d.p || ''} ${d.t || ''}`.toLowerCase();
   return text.includes('เทคโนโลยีและสื่อสารการศึกษา');
@@ -319,8 +320,8 @@ async function init() {
     const res = await fetch('api/scholar/catalog');
     allData = await res.json();
     
-    // Sort desc by year, then record_id
-    allData.sort((a, b) => (b.y || 0) - (a.y || 0));
+    // งานนักศึกษาของแขนง (IS/วิทยานิพนธ์) ขึ้นก่อน แล้วจึงงานวิจัยคณาจารย์ — ภายในกลุ่มเรียงปีใหม่→เก่า
+    allData.sort((a, b) => ((a.w === 'institutional') - (b.w === 'institutional')) || ((b.y || 0) - (a.y || 0)));
 
     // Populate Year dropdown
     const years = [...new Set(allData.map(d => d.y).filter(Boolean))].sort((a,b) => b - a);

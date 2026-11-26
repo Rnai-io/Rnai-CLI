@@ -97,6 +97,10 @@ class ArchiveService {
 
     if (sortBy == 'year_desc') {
       scored.sort((a, b) {
+        // งานนักศึกษาของแขนงขึ้นก่อนงานวิจัยคณาจารย์
+        final ia = a.value.workType == 'institutional' ? 1 : 0;
+        final ib = b.value.workType == 'institutional' ? 1 : 0;
+        if (ia != ib) return ia.compareTo(ib);
         final ya = a.value.yearBe ?? 0;
         final yb = b.value.yearBe ?? 0;
         if (ya != yb) return yb.compareTo(ya);

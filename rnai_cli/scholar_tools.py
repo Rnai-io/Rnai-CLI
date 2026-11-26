@@ -314,7 +314,9 @@ def _matches_filters(r: dict, work_type: str, degree_level: str, program: str,
         prog_target = program.lower()
         prog_in_record = (r.get("program", "") or "").lower()
         if prog_target not in prog_in_record:
-            text_context = (r.get("title_th", "") + " " + r.get("abstract_th", "")).lower()
+            # STOUIR บันทึกแขนงไว้ในช่อง Subject (keywords_th) แม้สาขาจะเป็น "ศึกษาศาสตร์"
+            text_context = (r.get("title_th", "") + " " + r.get("abstract_th", "") + " "
+                            + " ".join(r.get("keywords_th", []) or [])).lower()
             if prog_target not in text_context:
                 return False
     if institution and institution.lower() not in (r.get("institution", "") or "").lower():

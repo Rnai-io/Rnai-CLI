@@ -21,7 +21,7 @@ class _MainShellState extends State<MainShell> {
 
   static const _titles = [
     'ผู้ช่วยสืบค้น',
-    'ทำเนียบงานวิจัย 482 เรื่อง',
+    'ทำเนียบงานวิจัย 794 เรื่อง',
     'คู่มือบัณฑิตศึกษา 13 หมวด',
   ];
 
@@ -171,7 +171,7 @@ class _MainShellState extends State<MainShell> {
               icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book_rounded),
               label: 'ทำเนียบ',
-              tooltip: 'ทำเนียบงานวิจัย 482 เรื่อง',
+              tooltip: 'ทำเนียบงานวิจัย 794 เรื่อง',
             ),
             NavigationDestination(
               icon: Icon(Icons.school_outlined),
