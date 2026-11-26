@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import re
 import os
 import time
 import webbrowser
@@ -154,7 +155,8 @@ MAX_TOOL_ROUNDS = 3
 _NUM_PREDICT = int(os.environ.get("RNAI_MAX_TOKENS", "700"))
 _NUM_CTX = int(os.environ.get("RNAI_NUM_CTX", "8192"))
 _BREVITY = ("\n\nรูปแบบคำตอบ: กระชับ ตรงประเด็น ไม่เกินประมาณ 8–10 บรรทัด "
-            "เว้นแต่ผู้ใช้ขอรายละเอียดหรือขอตาราง ไม่ต้องทวนคำถาม ไม่ต้องใส่ลิงก์ซ้ำทุกข้อ")
+            "เว้นแต่ผู้ใช้ขอรายละเอียดหรือขอตาราง ไม่ต้องทวนคำถาม ไม่ต้องใส่ลิงก์ซ้ำทุกข้อ"
+            "\nห้ามใช้คำลงท้าย ครับ/ค่ะ/คะ เด็ดขาด และแทนตนเองว่า 'ผู้ช่วยสืบค้น' เท่านั้น")
 
 
 def _ollama_url() -> str:
@@ -276,8 +278,16 @@ def run_turn(text: str, session_id: str, history_msgs: list | None = None) -> di
         resp = _ollama_chat(msgs)
         reply = resp.get("content") or reply
 
-    return {"reply": reply or "(ไม่มีคำตอบ)", "tool_trace": trace,
+    return {"reply": _clean_polite(reply) or "(ไม่มีคำตอบ)", "tool_trace": trace,
             "rounds": rounds, "model": _model_name()}
+
+
+_POLITE_RE = re.compile(r"\s*(?:นะ)?(?:ครับ|ค่ะ|คะ)(?=[\s.,!?:;)\]]|$)")
+
+
+def _clean_polite(text: str) -> str:
+    """ลบคำลงท้าย ครับ/ค่ะ/คะ ตามกฎ Persona มสธ. (ไม่แตะคำอย่าง 'คะแนน')"""
+    return _POLITE_RE.sub("", text or "").strip()
 
 
 def _summarize(name: str, parsed: dict) -> str:
