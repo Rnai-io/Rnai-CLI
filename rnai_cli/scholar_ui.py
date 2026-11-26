@@ -223,12 +223,74 @@ def _parse_args(raw) -> dict:
         return {}
 
 
+# ── ทางด่วน: ขอรายชื่อ/ตารางผลงานตามอาจารย์ที่ปรึกษา ─────────────────────────
+# คำถามแบบนี้ไม่ต้องให้ AI เรียบเรียง (CPU เขียนได้ ~3.8 โทเค็น/วินาที ตารางยาวเกิน 3 นาที
+# จนแอปตัดการเชื่อมต่อ) เซิร์ฟเวอร์ค้นคลังแล้วสร้างตารางเองทันที ครบทุกเรื่อง ไม่มีการแต่งเพิ่ม
+_TITLE_RE = re.compile(r"(?:รศ\.|ผศ\.|ศ\.|ดร\.|อ\.|อาจารย์|ท่าน)\s*")
+_LIST_INTENT = ("ผลงาน", "งานวิจัย", "รายชื่อ", "ตาราง", "ทั้งหมด", "เรื่องอะไร",
+                "กี่เรื่อง", "ที่ปรึกษา", "เรื่องใด", "มีอะไรบ้าง")
+_WORK_LABEL = {"is": "IS (แผน ข)", "thesis": "วิทยานิพนธ์ (แผน ก)",
+               "dissertation": "ดุษฎีนิพนธ์", "institutional": "งานวิจัยสถาบัน"}
+
+
+def _match_advisors(text: str) -> list[str]:
+    clean = _TITLE_RE.sub("", text or "")
+    names = sorted({a for r in stools.load_archive() for a in (r.get("advisor") or []) if a})
+    full = [n for n in names if n in clean]
+    if full:
+        return full
+    hits = []
+    for n in names:
+        first = n.split()[0] if n.split() else ""
+        if len(first) >= 4 and first in clean:
+            hits.append(n)
+    return hits
+
+
+def _advisor_fast_path(text: str, session_id: str) -> dict | None:
+    if not any(k in text for k in _LIST_INTENT):
+        return None
+    names = _match_advisors(text)
+    if not names or len(names) > 3:
+        return None
+    t0 = time.time()
+    parts, trace = [], []
+    for name in names:
+        args = {"advisor": name, "top_k": 500, "sort_by": "year_desc"}
+        # เรียกตรงเพราะไม่มีโมเดลเกี่ยวข้อง รหัสระเบียนมาจากคลังจริงทั้งหมด
+        # และ search_archive จะลงทะเบียน allowlist ให้ใช้อ้างอิงต่อในเทิร์นถัดไป
+        res = stools.search_archive(session_id, **args)
+        rows = res.get("results") or []
+        trace.append({"tool": "search_archive", "arguments": args, "denied": False,
+                      "reason": "fast_path", "result_summary": f"พบ {len(rows)} ระเบียน"})
+        parts.append(f"**ผลงานที่มี {name} เป็นอาจารย์ที่ปรึกษา — พบ {len(rows)} เรื่อง**\n")
+        if not rows:
+            parts.append("ไม่พบในคลังแขนงเทคโนโลยีและสื่อสารการศึกษา\n")
+            continue
+        parts.append("| ปี | ชื่อเรื่อง | ผู้วิจัย | ประเภท | ฉบับเต็ม |")
+        parts.append("|---|---|---|---|---|")
+        for h in rows:
+            title = (h.get("title_th") or "-").replace("|", "/")
+            url = h.get("fulltext_url") or ""
+            link = f"[เปิด]({url})" if url else "-"
+            parts.append(f"| {h.get('year_be') or '-'} | {title} | {h.get('author') or '-'} | "
+                         f"{_WORK_LABEL.get(h.get('work_type', ''), h.get('work_type', '-'))} | {link} |")
+        parts.append("")
+    parts.append("_ที่มา: คลังแขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 "
+                 f"({len(stools.load_archive())} ระเบียน) · ค้นตรงจากคลัง {time.time() - t0:.2f} วินาที_")
+    return {"reply": "\n".join(parts), "tool_trace": trace, "rounds": 0,
+            "model": "archive-direct", "fast_path": True}
+
+
 def run_turn(text: str, session_id: str, history_msgs: list | None = None) -> dict:
     """เทิร์นหนึ่งของบทสนทนา พร้อม tool loop
 
     คืน {"reply": str, "tool_trace": [...], "rounds": int, "model": str}
     """
     stools.begin_turn(session_id)
+    fast = _advisor_fast_path(text, session_id)
+    if fast:
+        return fast
     schemas = stools.tool_schemas()
 
     msgs = [{"role": "system", "content": scholar_system_prompt() + _BREVITY + "\n\n/no_think"}]

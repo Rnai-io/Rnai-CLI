@@ -90,6 +90,14 @@ class _ChatScreenState extends State<ChatScreen> {
               'ระหว่างนี้ระบบค้นจากคลังในเครื่องให้ก่อน:\n\n${_offlineAnswer(text)}',
           'offline': true,
         });
+      } else if (kind == 'timeout') {
+        _messages.add({
+          'role': 'assistant',
+          'content': '⏳ **เซิร์ฟเวอร์ใช้เวลาประมวลผลนานเกิน 5 นาที** (เซิร์ฟเวอร์ยังออนไลน์อยู่) '
+              'ลองถามให้สั้นและเจาะจงขึ้น หรือขอรายชื่อผลงานตามชื่ออาจารย์ซึ่งตอบได้ทันที\n\n'
+              'ระหว่างนี้ผลจากคลังในเครื่อง:\n\n${_offlineAnswer(text, header: false)}',
+          'offline': true,
+        });
       } else if (kind == 'rate') {
         _messages.add({'role': 'assistant', 'content': '⏳ ${resp['error']}', 'offline': true});
       } else if (resp.containsKey('error')) {
@@ -117,11 +125,36 @@ class _ChatScreenState extends State<ChatScreen> {
         .expand((w) => [for (var i = 0; i + 3 <= w.length; i++) w.substring(i, i + 3)]),
   };
 
-  String _offlineAnswer(String question) {
+  String _offlineAnswer(String question, {bool header = true}) {
     final q = _grams(question)..removeAll(_stopGrams);
-    final buf = StringBuffer()
-      ..writeln('**โหมดออฟไลน์** — ยังเชื่อมต่อเซิร์ฟเวอร์ AI ไม่ได้ ระบบจึงค้นจากคลังในเครื่องแทน')
-      ..writeln();
+    final buf = StringBuffer();
+    if (header) {
+      buf
+        ..writeln('**โหมดออฟไลน์** — ยังเชื่อมต่อเซิร์ฟเวอร์ AI ไม่ได้ ระบบจึงค้นจากคลังในเครื่องแทน')
+        ..writeln();
+    }
+
+    // ชื่ออาจารย์ที่ปรึกษาในคำถาม → แสดงผลงานจากช่องที่ปรึกษาโดยตรง (ตรงกว่าการเทียบอักษร)
+    final allRecs = _archive.search(query: '');
+    final cleanQ = question.replaceAll(RegExp(r'(รศ\.|ผศ\.|ศ\.|ดร\.|อ\.|อาจารย์)\s*'), '');
+    final advisorNames = <String>{for (final r in allRecs) ...r.advisor}.where((n) {
+      if (n.isEmpty) return false;
+      if (cleanQ.contains(n)) return true;
+      final first = n.split(' ').first;
+      return first.length >= 4 && cleanQ.contains(first);
+    }).toList();
+    if (advisorNames.isNotEmpty && advisorNames.length <= 3) {
+      for (final name in advisorNames) {
+        final recs = allRecs.where((r) => r.advisor.contains(name)).toList();
+        buf.writeln('### ผลงานที่มี $name เป็นอาจารย์ที่ปรึกษา (${recs.length} เรื่อง)');
+        for (final r in recs) {
+          final link = r.fulltextUrl.isNotEmpty ? ' — [STOUIR](${r.fulltextUrl})' : '';
+          buf.writeln('- **${r.titleTh}** (${r.author}, พ.ศ. ${r.yearBe ?? '-'})$link');
+        }
+        buf.writeln();
+      }
+      return buf.toString();
+    }
 
     if (q.isEmpty) {
       buf.writeln('กรุณาพิมพ์คำค้นที่เจาะจงขึ้น เช่น ชื่อเรื่อง ชื่ออาจารย์ที่ปรึกษา หรือหัวข้อระเบียบ');

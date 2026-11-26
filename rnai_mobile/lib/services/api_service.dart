@@ -1,4 +1,5 @@
 // lib/services/api_service.dart
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,7 +74,7 @@ class ApiService {
   }
 
   /// ส่งข้อความคุยกับผู้ช่วยสืบค้น (Rnai Scholar Assistant)
-  /// คืน {'reply': ...} เมื่อสำเร็จ หรือ {'error': ..., 'kind': 'auth'|'rate'|'server'|'network'}
+  /// คืน {'reply': ...} เมื่อสำเร็จ หรือ {'error': ..., 'kind': 'auth'|'rate'|'server'|'timeout'|'network'}
   Future<Map<String, dynamic>> sendScholarChat(
     String message, {
     String sessionId = 'mobile-default',
@@ -85,7 +86,7 @@ class ApiService {
     try {
       final res = await http
           .post(uri, headers: {..._headers, 'X-Session-ID': sessionId}, body: body)
-          .timeout(const Duration(seconds: 120));
+          .timeout(const Duration(seconds: 300)); // CPU ตอบช้า รอได้ถึง 5 นาที
 
       if (res.statusCode == 200) {
         _state = ServerState.online;
@@ -99,6 +100,9 @@ class ApiService {
         return {'error': 'ถามถี่เกินไป กรุณารอสักครู่แล้วลองใหม่', 'kind': 'rate'};
       }
       return {'error': 'เซิร์ฟเวอร์ส่งสถานะ ${res.statusCode}', 'kind': 'server'};
+    } on TimeoutException {
+      // เซิร์ฟเวอร์ยังออนไลน์ แค่ตอบช้าเกินเวลา — ไม่ใช่ออฟไลน์
+      return {'error': 'เซิร์ฟเวอร์ใช้เวลานานเกินไป', 'kind': 'timeout'};
     } catch (e) {
       _state = ServerState.offline;
       return {'error': 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ($e)', 'kind': 'network'};
