@@ -233,9 +233,26 @@ _WORK_LABEL = {"is": "IS (แผน ข)", "thesis": "วิทยานิพ�
                "dissertation": "ดุษฎีนิพนธ์", "institutional": "งานวิจัยสถาบัน"}
 
 
+_FULL_ARCHIVE: list | None = None
+
+
+def _full_archive() -> list:
+    """คลังทุกสาขา (2,705 ระเบียน) — งาน IS ของแขนงเทคโนโลยีฯ ส่วนใหญ่ STOUIR บันทึกสาขาเป็น
+    "ศึกษาศาสตร์" จึงไม่อยู่ในคลัง 482 เรื่อง การค้นตามอาจารย์ที่ปรึกษาต้องใช้คลังนี้ถึงจะครบ"""
+    global _FULL_ARCHIVE
+    if _FULL_ARCHIVE is None:
+        f = Path(__file__).parent / "scholar_archive_2705.json"
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            _FULL_ARCHIVE = d["records"] if isinstance(d, dict) else d
+        except Exception:
+            _FULL_ARCHIVE = list(stools.load_archive())
+    return _FULL_ARCHIVE
+
+
 def _match_advisors(text: str) -> list[str]:
     clean = _TITLE_RE.sub("", text or "")
-    names = sorted({a for r in stools.load_archive() for a in (r.get("advisor") or []) if a})
+    names = sorted({a for r in _full_archive() for a in (r.get("advisor") or []) if a})
     full = [n for n in names if n in clean]
     if full:
         return full
@@ -250,34 +267,40 @@ def _match_advisors(text: str) -> list[str]:
 def _advisor_fast_path(text: str, session_id: str) -> dict | None:
     if not any(k in text for k in _LIST_INTENT):
         return None
-    names = _match_advisors(text)
+    matched = _match_advisors(text)
+    # รวมชื่อที่สะกดต่างกันเล็กน้อยในคลัง (เช่น "…อนันต" ขาดการันต์) เข้ากับชื่อเต็ม
+    groups: dict[str, set] = {}
+    for n in sorted(matched, key=len, reverse=True):
+        canon = next((c for c in groups if n in c), None)
+        groups.setdefault(canon or n, set()).add(n)
+    names = list(groups)
     if not names or len(names) > 3:
         return None
     t0 = time.time()
+    archive = _full_archive()
+    scoped = {r["record_id"] for r in stools.load_archive()}
     parts, trace = [], []
     for name in names:
-        args = {"advisor": name, "top_k": 500, "sort_by": "year_desc"}
-        # เรียกตรงเพราะไม่มีโมเดลเกี่ยวข้อง รหัสระเบียนมาจากคลังจริงทั้งหมด
-        # และ search_archive จะลงทะเบียน allowlist ให้ใช้อ้างอิงต่อในเทิร์นถัดไป
-        res = stools.search_archive(session_id, **args)
-        rows = res.get("results") or []
-        trace.append({"tool": "search_archive", "arguments": args, "denied": False,
+        variants = groups[name]
+        rows = [r for r in archive if variants & set(r.get("advisor") or [])]
+        rows.sort(key=lambda r: -(r.get("year_be") or 0))
+        in_scope = sum(1 for r in rows if r["record_id"] in scoped)
+        trace.append({"tool": "advisor_lookup", "arguments": {"advisor": name}, "denied": False,
                       "reason": "fast_path", "result_summary": f"พบ {len(rows)} ระเบียน"})
-        parts.append(f"**ผลงานที่มี {name} เป็นอาจารย์ที่ปรึกษา — พบ {len(rows)} เรื่อง**\n")
-        if not rows:
-            parts.append("ไม่พบในคลังแขนงเทคโนโลยีและสื่อสารการศึกษา\n")
-            continue
-        parts.append("| ปี | ชื่อเรื่อง | ผู้วิจัย | ประเภท | ฉบับเต็ม |")
-        parts.append("|---|---|---|---|---|")
-        for h in rows:
-            title = (h.get("title_th") or "-").replace("|", "/")
-            url = h.get("fulltext_url") or ""
-            link = f"[เปิด]({url})" if url else "-"
-            parts.append(f"| {h.get('year_be') or '-'} | {title} | {h.get('author') or '-'} | "
-                         f"{_WORK_LABEL.get(h.get('work_type', ''), h.get('work_type', '-'))} | {link} |")
+        parts.append(f"**ผลงานที่มี {name} เป็นอาจารย์ที่ปรึกษา — พบ {len(rows)} เรื่อง**")
+        if in_scope != len(rows):
+            parts.append(f"_(อยู่ในคลังแขนงเทคโนโลยีฯ 482 เรื่อง {in_scope} เรื่อง · ที่เหลือ STOUIR "
+                         "บันทึกสาขาเป็น \"ศึกษาศาสตร์\")_")
         parts.append("")
-    parts.append("_ที่มา: คลังแขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 "
-                 f"({len(stools.load_archive())} ระเบียน) · ค้นตรงจากคลัง {time.time() - t0:.2f} วินาที_")
+        for i, r in enumerate(rows, 1):
+            url = r.get("fulltext_url") or ""
+            link = f" · [STOUIR]({url})" if url else ""
+            wt = _WORK_LABEL.get(r.get("work_type", ""), r.get("work_type", ""))
+            parts.append(f"{i}. **{r.get('title_th') or '-'}**  \n"
+                         f"   {r.get('author') or '-'} · พ.ศ. {r.get('year_be') or '-'} · {wt}{link}")
+        parts.append("")
+    parts.append(f"_ที่มา: คลังงานวิจัย มสธ. (STOUIR) {len(archive):,} ระเบียน · "
+                 f"ค้นตรงจากคลัง {time.time() - t0:.2f} วินาที_")
     return {"reply": "\n".join(parts), "tool_trace": trace, "rounds": 0,
             "model": "archive-direct", "fast_path": True}
 
