@@ -1,0 +1,229 @@
+/* ═══════════════════════════════════════════════════════════════
+   STOU Green–Gold Theme · Rnai Scholar (ใช้ร่วม scholar / catalog / guide)
+   โหลดหลัง <style> ของแต่ละหน้า เพื่อทับค่าสีและเลย์เอาต์มือถือ
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --stou-green-900: #08391F;
+  --stou-green-800: #0B4727;
+  --stou-green-700: #0F5B32;
+  --stou-green-600: #13703E;
+  --stou-gold-500: #C9A227;
+  --stou-gold-400: #DDB94A;
+  --stou-gold-100: #FBF4DF;
+
+  --bg: #F4F6F1;
+  --panel: #FFFFFF;
+  --ink: #15201A;
+  --sub: #56635B;
+  --line: #DCE4DA;
+  --brand: #0F5B32;
+  --brand-ink: #0B4727;
+  --brand-tint: #E7F2EA;
+  --gold: #A9821A;
+  --gold-tint: #FBF4DF;
+  --accent: #9A7314;
+  --accent-tint: #FAF0D6;
+  --ok: #1B7A44;
+  --ok-tint: #E5F4EA;
+  --radius: 14px;
+  --shadow-sm: 0 1px 3px rgba(8, 57, 31, .07);
+  --shadow-md: 0 6px 20px rgba(8, 57, 31, .10);
+  --header-grad: linear-gradient(135deg, #08391F 0%, #0F5B32 55%, #13703E 100%);
+  --tabbar-h: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C130F; --panel: #132019; --ink: #ECF3EE; --sub: #9EB0A5; --line: #22352A;
+    --brand: #7FD3A2; --brand-ink: #A9E5C2; --brand-tint: #16291E;
+    --gold: #E3C15A; --gold-tint: #2A2414; --accent: #E3C15A; --accent-tint: #2A2414;
+    --ok: #74D29C; --ok-tint: #15281D;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3); --shadow-md: 0 6px 20px rgba(0,0,0,.4);
+    --header-grad: linear-gradient(135deg, #061C10 0%, #0A2E1A 60%, #0D3A21 100%);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C130F; --panel: #132019; --ink: #ECF3EE; --sub: #9EB0A5; --line: #22352A;
+  --brand: #7FD3A2; --brand-ink: #A9E5C2; --brand-tint: #16291E;
+  --gold: #E3C15A; --gold-tint: #2A2414; --accent: #E3C15A; --accent-tint: #2A2414;
+  --ok: #74D29C; --ok-tint: #15281D;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.3); --shadow-md: 0 6px 20px rgba(0,0,0,.4);
+  --header-grad: linear-gradient(135deg, #061C10 0%, #0A2E1A 60%, #0D3A21 100%);
+}
+
+body { font-size: 15px; line-height: 1.7; }
+
+/* ── แถบหัวสีเขียว เส้นทอง ─────────────────────────────── */
+body > nav, body > header {
+  background: var(--header-grad) !important;
+  color: #fff;
+  border-bottom: 3px solid var(--stou-gold-500) !important;
+  box-shadow: 0 2px 12px rgba(8, 57, 31, .18);
+}
+body > nav .brand, body > header .brand h1 { color: #fff; }
+body > nav .brand small, body > header .brand p { color: rgba(255,255,255,.78) !important; }
+body > nav .nav-seg, body > header .nav-seg {
+  background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.18);
+}
+body > nav .nav-pill, body > header .nav-pill { color: rgba(255,255,255,.86); }
+body > nav .nav-pill:hover, body > header .nav-pill:hover { background: rgba(255,255,255,.14); color: #fff; }
+body > nav .nav-pill.active, body > header .nav-pill.active,
+:root[data-theme="dark"] .nav-pill.active, :root:not([data-theme="light"]) .nav-pill.active {
+  background: var(--stou-gold-500); color: #2A1F00 !important; box-shadow: 0 2px 8px rgba(0,0,0,.18);
+}
+body > nav > button, body > header .btn:not(.btn-primary) {
+  background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.22);
+}
+body > header .btn-primary {
+  background: var(--stou-gold-500) !important; color: #2A1F00 !important; border: 0;
+}
+body > nav .badge { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.22); }
+body > nav .badge.ok { background: rgba(201,162,39,.22); color: #FFE9A8; }
+
+body > header .brand { flex: 1 1 420px; min-width: 0; }
+
+/* ── ปุ่ม/การ์ดทั่วไป ─────────────────────────────────── */
+.stat-card { border-top: 3px solid var(--stou-gold-500); box-shadow: var(--shadow-sm); }
+.stat-val { color: var(--brand); }
+.filter-box, .table-wrap, .doc-card { box-shadow: var(--shadow-sm); }
+th { background: var(--brand-tint) !important; color: var(--brand-ink) !important; }
+.chip { border-color: var(--line); }
+.chip:hover { border-color: var(--stou-gold-500); }
+#send { background: var(--brand); color: #fff; }
+:root[data-theme="dark"] #send { color: #08200F; }
+input:focus, select:focus, textarea:focus { outline-color: var(--stou-gold-500) !important; }
+
+/* ── แถบเมนูล่างสำหรับมือถือ (ซ่อนบนจอใหญ่) ───────────── */
+.stou-tabbar { display: none; }
+
+@media (max-width: 860px) {
+  html, body { height: 100%; }
+  body {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)) !important;
+  }
+  body.page-scholar { height: 100dvh; }
+
+  .stou-tabbar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 18px rgba(8, 57, 31, .08);
+  }
+  .stou-tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    text-decoration: none; color: var(--sub); font-size: 11.5px; font-weight: 600;
+    background: none; border: 0; font-family: inherit; cursor: pointer; position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stou-tab .ico {
+    display: grid; place-items: center; width: 52px; height: 30px; border-radius: 99px;
+    font-size: 19px; line-height: 1; transition: background .15s ease;
+  }
+  .stou-tab.active { color: var(--brand); }
+  .stou-tab.active .ico { background: var(--brand-tint); box-shadow: inset 0 -2px 0 var(--stou-gold-500); }
+  .stou-tab:active .ico { transform: scale(.94); }
+
+  /* หัวกระชับ: เหลือบรรทัดเดียว เมนูย้ายลงล่าง */
+  body > nav .nav-seg, body > header .nav-seg { display: none !important; }
+  body > nav, body > header {
+    padding: calc(8px + env(safe-area-inset-top)) 14px 8px !important;
+    flex-wrap: nowrap !important; gap: 10px !important;
+  }
+  body > nav .brand small, body > header .brand p, #modelBadge, #archiveBadge, body > nav .grow { display: none !important; }
+  body > nav .brand, body > header .brand { flex: 1; min-width: 0; font-size: 15px; }
+  body > header .brand h1 {
+    font-size: 15.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important;
+  }
+  body > nav .brand { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  body > header .header-actions { flex-shrink: 0; gap: 6px; }
+  body > header > div:first-child { flex: 1 1 auto; min-width: 0; }
+  body > header > div:first-child img { width: 30px; height: 26px; }
+  body > header .header-actions .btn { padding: 8px 10px; font-size: 12.5px; min-height: 40px; }
+  body > nav > button, .btn-menu-mobile { min-width: 40px; min-height: 40px; }
+
+  .container { padding: 12px 12px 20px !important; }
+
+  /* สถิติ 4 ช่องในแถวเดียว อ่านจบในจอเดียว */
+  .stats-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; margin-bottom: 12px !important; }
+  .stat-card { padding: 8px 6px !important; text-align: center; border-radius: 12px; }
+  .stat-val { font-size: 18px !important; line-height: 1.2; }
+  .stat-lbl {
+    font-size: 10.5px !important; line-height: 1.35; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* ตัวกรอง: ช่องค้นหาเต็มแถว ตัวเลือก 2 คอลัมน์ */
+  .filter-box { padding: 10px !important; margin-bottom: 12px !important; }
+  .filter-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  .filter-grid > div:first-child { grid-column: 1 / -1; }
+  input, select, textarea { font-size: 16px !important; min-height: 44px; } /* กัน iOS ซูม */
+
+  /* ชิปหมวดหมู่: ปัดซ้าย-ขวาแถวเดียว ไม่มีแถบเลื่อน */
+  .category-chips { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .category-chips::-webkit-scrollbar { display: none; }
+  .category-chips > * { flex-shrink: 0; }
+
+  /* ตาราง → การ์ด (ไม่ต้องเลื่อนแนวนอน) */
+  .table-wrap { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+  .table-wrap table, .table-wrap tbody { display: block; width: 100%; }
+  .table-wrap thead { display: none; }
+  .table-wrap tr {
+    display: block; background: var(--panel); border: 1px solid var(--line);
+    border-left: 4px solid var(--brand); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
+  }
+  .table-wrap td { display: block; border: 0 !important; padding: 2px 0 !important; background: none !important; }
+  .table-wrap tr:hover td { background: none; }
+  .table-wrap td[colspan] { text-align: center; }
+
+  /* ทำเนียบ: ลำดับ | ปี | ประเภท | ชื่อเรื่อง | ผู้วิจัย | วิธี | ลิงก์ */
+  .page-catalog .table-wrap tr { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; }
+  .page-catalog .table-wrap td:nth-child(1) { display: none; }
+  .page-catalog .table-wrap td:nth-child(2) { grid-column: 1; color: var(--gold); font-size: 13px; }
+  .page-catalog .table-wrap td:nth-child(3) { grid-column: 2; }
+  .page-catalog .table-wrap td:nth-child(4) { grid-column: 1 / -1; font-size: 15px; font-weight: 600; line-height: 1.5; padding-top: 6px !important; }
+  .page-catalog .table-wrap td:nth-child(5) { grid-column: 1 / -1; font-size: 13px; color: var(--sub); }
+  .page-catalog .table-wrap td:nth-child(6) { grid-column: 1; padding-top: 6px !important; }
+  .page-catalog .table-wrap td:nth-child(7) { grid-column: 2; text-align: right; padding-top: 6px !important; }
+  .page-catalog .table-wrap td[colspan] { grid-column: 1 / -1; display: block; }
+
+  /* คู่มือ: # | หมวด | ชื่อเรื่อง | สาระ | ลิงก์ */
+  .page-guide .table-wrap td:nth-child(1) { display: none; }
+  .page-guide .table-wrap td:nth-child(2) { font-size: 12px; color: var(--gold); font-weight: 600; }
+  .page-guide .table-wrap td:nth-child(3) { font-size: 15px; font-weight: 650; }
+  .page-guide .table-wrap td:nth-child(4) { font-size: 13.5px; color: var(--sub); }
+  .page-guide .table-wrap td[colspan] { display: block; }
+  .doc-grid, .docs-grid { grid-template-columns: 1fr !important; }
+
+  .page-bar { flex-direction: column; align-items: stretch; }
+  .page-acts { justify-content: space-between; }
+  .page-acts button, .page-acts select { min-height: 44px; }
+
+  /* หน้าแชท */
+  #empty { padding: 8px 0 !important; }
+  #empty .chips { display: grid !important; grid-template-columns: 1fr; gap: 8px; }
+  #empty .chip {
+    width: 100%; text-align: left; padding: 12px 14px !important; min-height: 48px;
+    border-radius: 14px !important; background: var(--panel); box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--stou-gold-500) !important; font-size: 14px;
+  }
+  #composer { padding: 8px 12px 10px !important; background: var(--bg); }
+  #hint { display: none; }
+  #send { min-width: 56px; min-height: 44px; border-radius: 12px; }
+  #side { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px) !important; }
+}
+
+@media (max-width: 860px) {
+  .page-bar label[for="selPageSize"] { display: none; }
+  .page-acts { flex-wrap: nowrap; gap: 6px; }
+  .page-acts .btn { white-space: nowrap; padding: 8px 12px; }
+  .page-acts select { width: auto !important; flex: 1; }
+  .page-acts span { white-space: nowrap; font-size: 12.5px; }
+  .page-bar > div:first-child { font-size: 12.5px; }
+}
+@media (max-width: 380px) {
+  .stou-tab { font-size: 10.5px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}

@@ -70,19 +70,30 @@ DEFAULTS = {
 
 def load() -> dict:
     cfg = dict(DEFAULTS)
-    if CONFIG_PATH.exists():
-        try:
+    try:
+        if CONFIG_PATH.exists():
             cfg.update(json.loads(CONFIG_PATH.read_text()))
-        except Exception:
-            pass
+    except (PermissionError, OSError):
+        local_cfg = Path(__file__).resolve().parent.parent / ".rnai" / "config.json"
+        if local_cfg.exists():
+            try:
+                cfg.update(json.loads(local_cfg.read_text()))
+            except Exception:
+                pass
+    except Exception:
+        pass
     return cfg
 
 
 def save(cfg: dict) -> None:
-    CONFIG_DIR.mkdir(exist_ok=True)
-    # เก็บเฉพาะค่าที่ต่างจาก default ให้ไฟล์อ่านง่าย
     diff = {k: v for k, v in cfg.items() if DEFAULTS.get(k) != v}
-    CONFIG_PATH.write_text(json.dumps(diff, ensure_ascii=False, indent=2))
+    try:
+        CONFIG_DIR.mkdir(exist_ok=True)
+        CONFIG_PATH.write_text(json.dumps(diff, ensure_ascii=False, indent=2))
+    except (PermissionError, OSError):
+        local_dir = Path(__file__).resolve().parent.parent / ".rnai"
+        local_dir.mkdir(exist_ok=True)
+        (local_dir / "config.json").write_text(json.dumps(diff, ensure_ascii=False, indent=2))
 
 
 def get(key: str) -> str:

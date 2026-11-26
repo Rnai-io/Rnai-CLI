@@ -1,0 +1,194 @@
+{
+  "spec_version": "1.0.0",
+  "profile": "scholar",
+  "description": "Tool contract for the STOU graduate IS/thesis archive search assistant (Educational Technology & Communications). Replaces the SDL tool contract rnai_tools_v1.json. No fading-level or week state.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_archive",
+        "description": "ค้นงานวิจัยในคลัง IS และวิทยานิพนธ์ ส่งคำค้นไทยและอังกฤษพร้อมกันได้",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query_th": {"type": "string", "description": "คำค้นภาษาไทย (ระบุคำค้น หรือเว้นว่างได้หากค้นด้วยชื่ออาจารย์ที่ปรึกษา/ตัวกรองอื่น)"},
+            "query_en": {"type": "string", "description": "คำค้นภาษาอังกฤษ ถ้ามี"},
+            "year_from": {"type": "integer", "description": "ปี พ.ศ. เริ่มต้น"},
+            "year_to": {"type": "integer", "description": "ปี พ.ศ. สิ้นสุด"},
+            "work_type": {"type": "string", "enum": ["is", "thesis", "institutional", "both"], "description": "ประเภทงาน: is (การศึกษาค้นคว้าอิสระ), thesis (วิทยานิพนธ์), institutional (งานวิจัยสถาบัน/โครงการวิจัยของคณาจารย์), หรือ both (ทั้งหมด)"},
+            "degree_level": {"type": "string", "enum": ["master", "doctoral", "faculty", "both"], "description": "ระดับการศึกษา: master (ป.โท), doctoral (ป.เอก), faculty (คณาจารย์/สถาบัน), หรือ both"},
+            "program": {"type": "string", "description": "สาขาวิชา"},
+            "advisor": {"type": "string", "description": "ชื่ออาจารย์ที่ปรึกษา เช่น ศันสนีย์ สังสรรค์อนันต์"},
+            "institution": {"type": "string", "description": "สถาบัน ค่าปริยายคือทุกสถาบันในคลัง"},
+            "top_k": {"type": "integer", "description": "จำนวนผลลัพธ์ 1-10 ค่าปริยาย 5"},
+            "sort_by": {"type": "string", "enum": ["relevance", "year_desc", "year_asc"]}
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_record",
+        "description": "ดึงระเบียนเต็มของงานหนึ่งเรื่อง ได้บทคัดย่อเต็ม คำสำคัญ ที่ปรึกษา และลิงก์ฉบับเต็ม",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "record_id": {"type": "string", "description": "รหัสระเบียนที่ได้จาก search_archive เท่านั้น"}
+          },
+          "required": ["record_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "find_related",
+        "description": "หางานที่เกี่ยวข้องกับระเบียนหนึ่ง โดยใช้คำสำคัญและรายการอ้างอิงร่วม",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "record_id": {"type": "string"},
+            "top_k": {"type": "integer", "description": "1-10 ค่าปริยาย 5"}
+          },
+          "required": ["record_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "compare_records",
+        "description": "สร้างตารางสังเคราะห์เปรียบเทียบงานหลายเรื่อง สำหรับการทบทวนวรรณกรรม",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "record_ids": {"type": "array", "items": {"type": "string"}, "description": "2-10 รหัสระเบียน"},
+            "fields": {
+              "type": "array",
+              "items": {"type": "string", "enum": ["objective", "population", "sample", "instrument", "analysis", "findings", "limitations", "theory"]},
+              "description": "คอลัมน์ที่ต้องการ ค่าปริยายคือ objective, sample, instrument, findings"
+            }
+          },
+          "required": ["record_ids"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "browse_facets",
+        "description": "ดูภาพรวมคลัง ว่ามีสาขาวิชา ปี ประเภทงาน และสถาบันอะไรอยู่เท่าไร ใช้เมื่อผู้ใช้ยังไม่รู้ว่าจะเริ่มค้นจากไหน",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "facet": {"type": "string", "enum": ["program", "year", "work_type", "institution", "advisor"]},
+            "filter_program": {"type": "string", "description": "จำกัดเฉพาะสาขานี้"}
+          },
+          "required": ["facet"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "format_citation",
+        "description": "จัดรายการอ้างอิงจากระเบียนที่ค้นเจอ ไม่รับข้อมูลที่ผู้ใช้หรือโมเดลพิมพ์เอง",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "record_ids": {"type": "array", "items": {"type": "string"}},
+            "style": {"type": "string", "enum": ["apa7", "stou"], "description": "ค่าปริยาย apa7"}
+          },
+          "required": ["record_ids"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "save_to_shortlist",
+        "description": "เก็บระเบียนเข้ารายการอ่านของผู้ใช้ พร้อมบันทึกย่อ",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "record_id": {"type": "string"},
+            "note": {"type": "string", "description": "เหตุผลที่เก็บไว้ ผู้ใช้เป็นคนบอก"},
+            "tag": {"type": "string", "description": "ป้ายหมวด เช่น กรอบแนวคิด วิธีวิจัย เครื่องมือ"}
+          },
+          "required": ["record_id"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_shortlist",
+        "description": "ดูรายการอ่านที่เก็บไว้ทั้งหมด",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tag": {"type": "string", "description": "กรองตามป้ายหมวด"}
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "search_graduate_guide",
+        "description": "ค้นหาคู่มือ ข้อบังคับ ระเบียบ เกณฑ์มาตรฐานภาษาอังกฤษ และขั้นตอนการทำวิทยานิพนธ์/IS ของสำนักบัณฑิตศึกษา มสธ.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {"type": "string", "description": "ประเด็นที่ต้องการค้น เช่น เกณฑ์ภาษาอังกฤษ, สัมมนาเข้ม, แผนการเรียน, การสอบเค้าโครง"},
+            "category": {"type": "string", "description": "หมวดหมู่ เช่น เกณฑ์มาตรฐานภาษาอังกฤษ, วิทยานิพนธ์และการศึกษาค้นคว้าอิสระ, หลักสูตรและแผนการศึกษา"},
+            "top_k": {"type": "integer", "description": "จำนวนผลลัพธ์ 1-5 ค่าปริยาย 4"}
+          },
+          "required": ["query"]
+        }
+      }
+    }
+  ],
+  "removed_from_sdl_contract": {
+    "note": "เครื่องมือชุด SDL ของ v4.1 ไม่ยกมา เพราะระบบนี้ไม่ใช้กลไกถอนความช่วยเหลือและไม่มีสถานะสัปดาห์",
+    "tools": ["search_resources", "get_resource_detail", "get_learner_state", "save_learning_goal", "log_progress", "save_reflection"],
+    "guards": ["top_k_cap_by_fading_level", "learner_query_attempted", "learner_authored", "learner_reported"]
+  },
+  "host_guards": {
+    "max_tool_calls_per_turn": 3,
+    "top_k_cap": 10,
+    "compare_records_max": 10,
+    "session_record_allowlist": {
+      "enabled": true,
+      "note": "get_record, find_related, compare_records, format_citation และ save_to_shortlist รับได้เฉพาะ record_id ที่ search_archive หรือ find_related เคยคืนในเซสชันนี้ นี่คือกลไกกันการแต่งระเบียนที่สำคัญที่สุด",
+      "applies_to": ["get_record", "find_related", "compare_records", "format_citation", "save_to_shortlist"]
+    },
+    "reject_when": [
+      "tool name not in tools[]",
+      "record_id not in session allowlist",
+      "year_from > year_to",
+      "top_k exceeds top_k_cap",
+      "compare_records.record_ids length < 2 or > compare_records_max",
+      "format_citation called with free-text bibliographic fields instead of record_ids"
+    ],
+    "on_reject": "คืนผลเป็น tool result {\"denied\": true, \"reason\": \"...\"} ไม่ throw เพื่อให้โมเดลอธิบายต่อกับผู้ใช้ได้"
+  },
+  "corpus_sources": [
+    {
+      "id": "stou_archive",
+      "name": "คลังการศึกษาค้นคว้าอิสระและวิทยานิพนธ์ มสธ.",
+      "priority": 1,
+      "scope": "สาขาวิชาเทคโนโลยีและสื่อสารการศึกษา เป็นคลังหลัก",
+      "ingestion": "ยังต้องตรวจสอบว่าเปิด OAI-PMH หรือต้องขอข้อมูลจากสำนักบรรณสารสนเทศ"
+    },
+    {
+      "id": "thailis_tdc",
+      "name": "ThaiLIS Thai Digital Collection",
+      "priority": 2,
+      "scope": "ขยายไปสถาบันอื่นในสาขาเดียวกัน เพื่อเทียบเคียงและหาช่องว่างการวิจัย",
+      "ingestion": "ยังต้องตรวจสอบช่องทางที่ใช้ได้จริง ทั้งการเก็บเกี่ยวระเบียนและเงื่อนไขการใช้งาน"
+    }
+  ]
+}

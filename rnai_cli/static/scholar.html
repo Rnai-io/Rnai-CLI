@@ -1,0 +1,1250 @@
+<!doctype html>
+<!-- ไม่ตั้ง data-theme ไว้ล่วงหน้า เพื่อให้ prefers-color-scheme ของเครื่องทำงาน
+     scholar.js จะตั้งให้เฉพาะเมื่อผู้ใช้เคยกดสลับเอง -->
+<html lang="th">
+
+<head>
+  <script>/* ฐาน URL: ใช้ได้ทั้งที่ราก "/" และใต้ "/scholar/" (Tailscale Funnel) */(function(){var p=location.pathname.replace(/\/(scholar\.html|catalog(\.html)?|guide(\.html)?|index\.html)?$/,'');document.write('<base href="'+p+'/">');})();</script>
+  <script src="stou-auth.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สืบค้นคลัง IS/วิทยานิพนธ์ & ผู้ช่วยสืบค้นบัณฑิตศึกษา มสธ.</title>
+  <link rel="icon" type="image/png" href="oet_logo_gold.png">
+  <link rel="apple-touch-icon" href="oet_logo_gold.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --panel: #ffffff;
+      --ink: #161b1a;
+      --sub: #5a6562;
+      --line: #dfe5e2;
+      --brand: #0b3945;
+      --brand-ink: #0b3945;
+      --brand-tint: #eaf2f4;
+      --gold: #b8860b;
+      --gold-tint: #fbf6e6;
+      --accent: #c2674a;
+      --accent-tint: #f9efea;
+      --ok: #1f6e4a;
+      --ok-tint: #e8f5ee;
+      --warn: #9c6b14;
+      --bad: #b43228;
+      --radius: 12px;
+      --shadow-sm: 0 1px 3px rgba(11, 57, 69, 0.06);
+      --shadow-md: 0 4px 16px rgba(11, 57, 69, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111514;
+        --panel: #1a201e;
+        --ink: #eef2f0;
+        --sub: #9ca8a4;
+        --line: #2b3330;
+        --brand: #7fb8c4;
+        --brand-ink: #a9d3dc;
+        --brand-tint: #1b2d31;
+        --gold: #e6c25a;
+        --gold-tint: #2a2516;
+        --accent: #e08f6f;
+        --accent-tint: #2b211d;
+        --ok: #6fcf97;
+        --ok-tint: #172820;
+        --warn: #f2c94c;
+        --bad: #eb5757;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #111514;
+      --panel: #1a201e;
+      --ink: #eef2f0;
+      --sub: #9ca8a4;
+      --line: #2b3330;
+      --brand: #7fb8c4;
+      --brand-ink: #a9d3dc;
+      --brand-tint: #1b2d31;
+      --gold: #e6c25a;
+      --gold-tint: #2a2516;
+      --accent: #e08f6f;
+      --accent-tint: #2b211d;
+      --ok: #6fcf97;
+      --ok-tint: #172820;
+      --warn: #f2c94c;
+      --bad: #eb5757;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 14.5px/1.7 "Noto Sans Thai", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── แถบบน (Unified Segmented Navigation) ──────────────── */
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      z-index: 30;
+    }
+
+    .nav-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sub);
+      text-decoration: none;
+      transition: all .15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover {
+      color: var(--ink);
+      background: var(--panel);
+    }
+
+    .nav-pill.active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    :root[data-theme="dark"] .nav-pill.active,
+    :root:not([data-theme="light"]) .nav-pill.active {
+      color: #0e1719;
+    }
+
+    .btn-menu-mobile {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      font-size: 18px;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 40;
+      backdrop-filter: blur(2px);
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      font-weight: 650;
+      letter-spacing: -.01em;
+      line-height: 1.3;
+      min-width: 0;
+    }
+
+    .brand small {
+      font-weight: 400;
+      font-size: 11.5px;
+      color: var(--sub);
+      letter-spacing: 0;
+    }
+
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      color: var(--sub);
+      background: transparent;
+      white-space: nowrap;
+    }
+
+    .badge.warn {
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+
+    .badge.ok {
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    nav button {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--sub);
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    nav button:hover {
+      color: var(--ink);
+      border-color: var(--sub);
+    }
+
+    /* ── โครงหลัก ──────────────────────────────────────────── */
+    #shell {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    #side {
+      width: 310px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    h2.sec {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--sub);
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+
+    .field {
+      margin-bottom: 9px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 3px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: -1px;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button.primary {
+      width: 100%;
+      padding: 9px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--brand-ink);
+      color: var(--bg);
+      font: inherit;
+      font-weight: 600;
+    }
+
+    :root[data-theme="dark"] button.primary,
+    :root:not([data-theme="light"]) button.primary {
+      color: #10201f;
+    }
+
+    button.primary:hover {
+      opacity: .9;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 16px 0;
+    }
+
+    /* ── ผลการค้น ──────────────────────────────────────────── */
+    .rec {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      background: var(--bg);
+    }
+
+    .rec-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 3px;
+    }
+
+    .rec-meta {
+      font-size: 11.5px;
+      color: var(--sub);
+      margin-bottom: 5px;
+    }
+
+    .rec-snip {
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .rec-acts {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .rec-acts button {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--sub);
+      font-family: inherit;
+    }
+
+    .rec-acts button:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    .muted {
+      color: var(--sub);
+      font-size: 12.5px;
+    }
+
+    /* ── บทสนทนา ───────────────────────────────────────────── */
+    #thread {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 20px;
+    }
+
+    .wrap-narrow {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .msg {
+      margin-bottom: 20px;
+    }
+
+    .who {
+      font-size: 11.5px;
+      color: var(--sub);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .bubble {
+      word-wrap: break-word;
+      line-height: 1.55;
+    }
+
+    .msg.me .bubble {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      white-space: pre-wrap;
+    }
+
+    .msg.bot .bubble {
+      color: var(--ink);
+    }
+
+    /* ── ตารางทำเนียบงานวิจัย (ในแชทและแผงค้นหา) ─────────────────── */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    table.scholar-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+      margin: 0;
+    }
+
+    table.scholar-table th {
+      background: var(--panel);
+      padding: 8px 10px;
+      font-weight: 600;
+      color: var(--sub);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
+
+    table.scholar-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    table.scholar-table tr:hover td {
+      background: var(--panel);
+    }
+
+    table.scholar-table .link-handle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--brand);
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    table.scholar-table .link-handle:hover {
+      text-decoration: underline;
+    }
+
+    .bubble a {
+      color: var(--brand);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .bubble a.link-handle {
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .bubble a.link-handle:hover {
+      text-decoration: underline;
+    }
+
+    .bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      background: var(--panel);
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+    }
+
+    .bubble strong {
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .bubble h3,
+    .bubble h4 {
+      margin: 12px 0 6px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .bubble ul,
+    .bubble ol {
+      margin: 6px 0 8px 18px;
+      padding: 0;
+    }
+
+    .bubble li {
+      margin-bottom: 4px;
+    }
+
+    /* ── ปุ่มสลับมุมมองผลการค้นหา (การ์ด / ตาราง) ─────────────────── */
+    .view-toggle {
+      display: flex;
+      gap: 3px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 2px;
+      border-radius: 6px;
+    }
+
+    .view-toggle button {
+      padding: 3px 8px;
+      font-size: 11px;
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+    }
+
+    .view-toggle button.active {
+      background: var(--panel);
+      color: var(--brand);
+      font-weight: 650;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    #empty {
+      text-align: center;
+      color: var(--sub);
+      padding: 48px 20px;
+    }
+
+    #empty h3 {
+      color: var(--ink);
+      margin: 0 0 6px;
+      font-size: 17px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--sub);
+      border-radius: 99px;
+      padding: 6px 13px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12.5px;
+    }
+
+    .chip:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ── ร่องรอยการเรียกเครื่องมือ ─────────────────────────── */
+    details.trace {
+      margin-top: 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
+      background: var(--panel);
+      font-size: 12px;
+    }
+
+    details.trace summary {
+      cursor: pointer;
+      color: var(--sub);
+    }
+
+    .tr-item {
+      padding: 5px 0;
+      border-top: 1px solid var(--line);
+      margin-top: 5px;
+    }
+
+    .tr-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+    }
+
+    .tr-denied {
+      color: var(--bad);
+    }
+
+    .tr-ok {
+      color: var(--ok);
+    }
+
+    /* ── แถบควบคุม Sidebar: สนทนาใหม่, แท็บสลับหมวด & โปรเจกต์ ─ */
+    .btn-new-chat {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px dashed var(--brand);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      transition: all .15s ease;
+    }
+
+    .btn-new-chat:hover {
+      background: var(--brand-ink);
+      color: var(--bg);
+      border-style: solid;
+    }
+
+    :root[data-theme="dark"] .btn-new-chat:hover,
+    :root:not([data-theme="light"]) .btn-new-chat:hover {
+      color: #10201f;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: all .15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--panel);
+      color: var(--brand);
+      font-weight: 650;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .pane-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .btn-xs {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--sub);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-xs:hover {
+      color: var(--ink);
+      border-color: var(--sub);
+    }
+
+    /* ── Recent Items ──────────────────────────────────────── */
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all .12s ease;
+    }
+
+    .recent-item:hover {
+      background: var(--line);
+    }
+
+    .recent-item.active {
+      border-color: var(--brand);
+      background: var(--panel);
+      outline: 1.5px solid var(--brand);
+    }
+
+    .recent-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .recent-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-sub {
+      font-size: 11px;
+      color: var(--sub);
+      margin-top: 2px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .recent-del {
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+      opacity: 0.6;
+    }
+
+    .recent-del:hover {
+      opacity: 1;
+      color: var(--bad);
+    }
+
+    /* ── Project Cards ─────────────────────────────────────── */
+    .active-project-card {
+      border: 1.5px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: var(--bg);
+      margin-bottom: 14px;
+    }
+
+    .active-project-card .card-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--ok);
+      letter-spacing: .05em;
+      margin-bottom: 3px;
+    }
+
+    .active-project-card .card-title {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .active-project-card .card-sub {
+      font-size: 11px;
+      color: var(--sub);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .project-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all .12s ease;
+    }
+
+    .project-card:hover {
+      border-color: var(--brand);
+    }
+
+    .project-card.active {
+      border-color: var(--brand);
+      background: var(--panel);
+      outline: 1.5px solid var(--brand);
+    }
+
+    .project-card-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .project-card-icon {
+      font-size: 16px;
+    }
+
+    .project-card-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      flex: 1;
+    }
+
+    .project-card-plan {
+      font-size: 11px;
+      color: var(--sub);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .project-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .project-form-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: var(--panel);
+      margin-bottom: 12px;
+    }
+
+    .project-form-box .form-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      margin: 0 0 9px;
+    }
+
+    /* ── ช่องพิมพ์ ─────────────────────────────────────────── */
+    #composer {
+      border-top: 1px solid var(--line);
+      background: var(--panel);
+      padding: 12px 20px 14px;
+      flex-shrink: 0;
+    }
+
+    #box {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    #box textarea {
+      resize: none;
+      max-height: 160px;
+      border-radius: var(--radius);
+    }
+
+    #send {
+      border: 0;
+      border-radius: 8px;
+      background: var(--brand-ink);
+      color: var(--bg);
+      padding: 9px 16px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    :root[data-theme="dark"] #send,
+    :root:not([data-theme="light"]) #send {
+      color: #10201f;
+    }
+
+    #send:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    #hint {
+      max-width: 760px;
+      margin: 7px auto 0;
+      font-size: 11.5px;
+      color: var(--sub);
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .btn-menu-mobile {
+        display: inline-flex;
+      }
+
+      #side {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(86vw, 330px);
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform .24s cubic-bezier(.4, 0, .2, 1);
+        box-shadow: var(--shadow-md);
+      }
+
+      #side.open {
+        transform: translateX(0);
+      }
+
+      #thread {
+        padding: 16px 14px;
+      }
+
+      #composer {
+        padding: 10px 14px 14px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      nav {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .brand {
+        font-size: 13.5px;
+        flex: 1;
+      }
+
+      .nav-seg {
+        order: 10;
+        width: 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+      }
+
+      .nav-pill {
+        flex: 1;
+        justify-content: center;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+
+      .grow {
+        display: none;
+      }
+
+      #modelBadge {
+        display: none;
+      }
+
+      .badge {
+        font-size: 11px;
+        padding: 2px 8px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="stou-theme.css">
+</head>
+
+<body>
+
+  <nav>
+    <button class="btn-menu-mobile" onclick="toggleMobileDrawer()" aria-label="เปิดเมนูด้านข้าง" title="เปิดเมนูค้นคลังและประวัติ">☰</button>
+    <img src="oet_logo_gold.png" width="34" height="28" alt="สำนักเทคโนโลยีการศึกษา มสธ." style="object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35)); flex-shrink:0;">
+    <div class="brand">
+      สืบค้นคลัง IS/วิทยานิพนธ์ & ผู้ช่วยสืบค้นบัณฑิตศึกษา
+      <small>เทคโนโลยีและสื่อสารการศึกษา · สำนักบัณฑิตศึกษา มสธ.</small>
+    </div>
+    <div class="nav-seg" role="navigation" aria-label="เมนูหลัก">
+      <a href="scholar.html" class="nav-pill active">💬 ผู้ช่วยสืบค้น</a>
+      <a href="catalog" class="nav-pill" title="เปิดสารบัญงานวิจัยและดาวน์โหลด Excel">📚 ทำเนียบ 482 เรื่อง</a>
+      <a href="guide" id="guideBadge" class="nav-pill" title="เปิดดูคู่มือและระเบียบบัณฑิตศึกษา 13 หมวดหมู่ 61 เรื่อง">📖 คู่มือ 13 หมวดหมู่ (61 เรื่อง)</a>
+    </div>
+    <div class="grow"></div>
+    <span class="badge ok" id="archiveBadge">คลัง 482 ระเบียน (พ.ศ. 2555–2569)</span>
+    <span class="badge" id="modelBadge"></span>
+    <button onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">🌙</button>
+  </nav>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleMobileDrawer(false)"></div>
+
+  <div id="shell">
+    <aside id="side">
+      <!-- ปุ่มสนทนาใหม่ -->
+      <button id="btnNewChat" class="btn-new-chat" onclick="startNewChat()">
+        <span>➕</span> สนทนาใหม่
+      </button>
+
+      <!-- แถบ 3 หมวด: Recent - โปรเจกต์ - ค้นคลัง -->
+      <div class="sidebar-tabs">
+        <button id="tabBtnRecent" class="tab-btn active" onclick="switchSidebarTab('recent')">
+          🕒 Recent
+        </button>
+        <button id="tabBtnProjects" class="tab-btn" onclick="switchSidebarTab('projects')">
+          📁 โปรเจกต์
+        </button>
+        <button id="tabBtnSearch" class="tab-btn" onclick="switchSidebarTab('search')">
+          🔍 ค้นคลัง
+        </button>
+      </div>
+
+      <!-- หมวดที่ 1: RECENT (ประวัติล่าสุด) -->
+      <div id="paneRecent" class="sidebar-pane">
+        <div class="pane-header">
+          <h2 class="sec" style="margin-bottom:0;">ประวัติล่าสุด</h2>
+          <span id="recentCount" class="muted"></span>
+        </div>
+        <div id="recentList" class="recent-list">
+          <p class="muted">กำลังโหลดประวัติ…</p>
+        </div>
+      </div>
+
+      <!-- หมวดที่ 2: PROJECTS (โปรเจกต์) -->
+      <div id="paneProjects" class="sidebar-pane" style="display:none;">
+        <div class="pane-header">
+          <h2 class="sec" style="margin-bottom:0;">โปรเจกต์งานวิจัย</h2>
+          <button class="btn-xs" onclick="toggleNewProjectForm()">+ เพิ่ม</button>
+        </div>
+
+        <!-- โครงการที่กำลังใช้งาน -->
+        <div class="active-project-card" id="activeProjectBanner">
+          <div class="card-tag">กำลังใช้งาน</div>
+          <div class="card-title" id="activeProjectTitle">วิทยานิพนธ์ (ปริญญาโท แผน ก)</div>
+          <div class="card-sub" id="activeProjectSub">แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา</div>
+        </div>
+
+        <!-- ฟอร์มสร้างโครงการใหม่ -->
+        <div id="newProjectForm" class="project-form-box" style="display:none;">
+          <h3 class="form-title">สร้างโครงการวิจัยใหม่</h3>
+          <div class="field">
+            <label for="projTitle">ชื่อโครงการวิจัย *</label>
+            <input id="projTitle" placeholder="เช่น การพัฒนาสื่อเสมือนจริง VR เพื่อการศึกษา">
+          </div>
+          <div class="field row2">
+            <div>
+              <label for="projWorkType">ประเภทงาน</label>
+              <select id="projWorkType">
+                <option value="วิทยานิพนธ์ (แผน ก)">วิทยานิพนธ์ (แผน ก)</option>
+                <option value="การศึกษาค้นคว้าอิสระ (แผน ข)">การศึกษาค้นคว้าอิสระ (แผน ข)</option>
+                <option value="ดุษฎีนิพนธ์">ดุษฎีนิพนธ์</option>
+              </select>
+            </div>
+            <div>
+              <label for="projMethod">ระเบียบวิธีวิจัย</label>
+              <select id="projMethod">
+                <option value="วิจัยและพัฒนา (R&D)">วิจัยและพัฒนา (R&D)</option>
+                <option value="วิจัยเชิงทดลอง">วิจัยเชิงทดลอง</option>
+                <option value="วิจัยเชิงสำรวจ">วิจัยเชิงสำรวจ</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="projDomain">ขอบข่ายเทคโนโลยีการศึกษา (7 ขอบข่าย)</label>
+            <select id="projDomain">
+              <option value="การสื่อสารทางการศึกษา">1. การสื่อสารทางการศึกษา</option>
+              <option value="การจัดการทางการศึกษา">2. การจัดการทางการศึกษา</option>
+              <option value="การจัดระบบทางการศึกษา">3. การจัดระบบทางการศึกษา</option>
+              <option value="วิธีการทางการศึกษา">4. วิธีการทางการศึกษา</option>
+              <option value="การประเมินทางการศึกษา">5. การประเมินทางการศึกษา</option>
+              <option value="พฤติกรรมทางการศึกษา">6. พฤติกรรมทางการศึกษา</option>
+              <option value="สภาพแวดล้อมทางการศึกษา">7. สภาพแวดล้อมทางการศึกษา</option>
+            </select>
+          </div>
+          <div class="row2" style="margin-top: 8px;">
+            <button class="primary" onclick="submitNewProject()">บันทึก</button>
+            <button onclick="toggleNewProjectForm()">ยกเลิก</button>
+          </div>
+        </div>
+
+        <!-- รายการโครงการมาตรฐานและโครงการของผู้ใช้ -->
+        <div class="projects-list" id="projectsList">
+          <p class="muted">กำลังโหลดโปรเจกต์…</p>
+        </div>
+      </div>
+
+      <!-- หมวดที่ 3: SEARCH (ค้นคลัง & รายการอ่าน) -->
+      <div id="paneSearch" class="sidebar-pane" style="display:none;">
+        <h2 class="sec">ค้นคลัง</h2>
+        <div class="field">
+          <label for="qTh">คำค้นภาษาไทย</label>
+          <input id="qTh" placeholder="เช่น สื่อการสอน, การเรียนรู้ด้วยตนเอง">
+        </div>
+        <div class="field">
+          <label for="qAdv">อาจารย์ที่ปรึกษา</label>
+          <input id="qAdv" placeholder="เช่น ศันสนีย์ สังสรรค์อนันต์">
+        </div>
+        <div class="field">
+          <label for="qEn">คำค้นภาษาอังกฤษ</label>
+          <input id="qEn" placeholder="instructional media">
+        </div>
+        <div class="field row2">
+          <div>
+            <label for="yFrom">ปี พ.ศ. จาก</label>
+            <input id="yFrom" type="number" inputmode="numeric" value="2555" placeholder="2555">
+          </div>
+          <div>
+            <label for="yTo">ถึง</label>
+            <input id="yTo" type="number" inputmode="numeric" value="2569" placeholder="2569">
+          </div>
+        </div>
+        <div class="field">
+          <label for="progScope">แขนงวิชา / สาขาวิชา</label>
+          <select id="progScope">
+            <option value="เทคโนโลยีและสื่อสารการศึกษา">แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา (482 รายการ)</option>
+          </select>
+        </div>
+        <div class="field row2">
+          <div>
+            <label for="wType">ประเภทงาน</label>
+            <select id="wType">
+              <option value="both">ทั้งหมด (482 รายการ)</option>
+              <option value="institutional">งานวิจัยสถาบัน/โครงการวิจัยของคณาจารย์ (442 เรื่อง)</option>
+              <option value="is">การศึกษาค้นคว้าอิสระ แผน ข (39 เรื่อง)</option>
+              <option value="thesis">วิทยานิพนธ์ แผน ก (1 เรื่อง)</option>
+              <option value="dissertation">ดุษฎีนิพนธ์</option>
+            </select>
+          </div>
+          <div>
+            <label for="dLevel">ระดับ</label>
+            <select id="dLevel">
+              <option value="both">ทุกระดับ</option>
+              <option value="faculty">คณาจารย์ / วิจัยสถาบัน</option>
+              <option value="master">ปริญญาโท</option>
+              <option value="doctoral">ปริญญาเอก</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sortBy">เรียงตาม</label>
+          <select id="sortBy">
+            <option value="relevance">ความเกี่ยวข้อง</option>
+            <option value="year_desc">ปีใหม่ไปเก่า</option>
+            <option value="year_asc">ปีเก่าไปใหม่</option>
+          </select>
+        </div>
+        <button class="primary" onclick="runSearch()">ค้น</button>
+
+        <hr>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+          <h2 class="sec" style="margin-bottom:0;">ผลการค้น <span id="resCount" class="muted"></span></h2>
+          <div class="view-toggle" id="viewToggle" style="display:none;">
+            <button id="btnViewCard" class="active" onclick="switchResultView('card')">🗂️ การ์ด</button>
+            <button id="btnViewTable" onclick="switchResultView('table')">📊 ตาราง</button>
+          </div>
+        </div>
+        <div id="results">
+          <p class="muted">ยังไม่ได้ค้น</p>
+        </div>
+
+        <hr>
+        <h2 class="sec">รายการอ่าน <span id="slCount" class="muted"></span></h2>
+        <div id="shortlist">
+          <p class="muted">ยังไม่มี</p>
+        </div>
+      </div>
+    </aside>
+
+    <div id="main">
+      <div id="thread">
+        <div class="wrap-narrow" id="threadInner">
+          <div id="empty">
+            <p>ผู้ช่วยจะค้นคลัง IS/วิทยานิพนธ์ (STOUIR) บทคัดย่อ และค้นคู่มือระเบียบสำนักบัณฑิตศึกษา (OGS) <br>
+              ขั้นตอนการทำวิทยานิพนธ์ และโครงสร้างหลักสูตร</p>
+            <div class="chips">
+              <button class="chip" onclick="quickAsk('มีงานวิจัยเรื่องสื่อการสอนอิเล็กทรอนิกส์ในคลังบ้างไหม')">🔍
+                ค้นหัวข้อวิจัย</button>
+              <button class="chip"
+                onclick="quickAsk('ขั้นตอนการทำวิทยานิพนธ์และการศึกษาค้นคว้าอิสระ และการลงทะเบียนสัมมนาเข้มของ มสธ. มีลำดับขั้นตอนอย่างไร')">🎓
+                ขั้นตอนทำวิทยานิพนธ์/IS</button>
+              <button class="chip"
+                onclick="quickAsk('โครงสร้างหลักสูตรปริญญาโท แผน ก (ทำวิทยานิพนธ์) กับ แผน ข (การศึกษาค้นคว้าอิสระ IS) ของ มสธ. มีความแตกต่างกันอย่างไร')">📚
+                ป.โท แผน ก (วิทยานิพนธ์) vs แผน ข (IS)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="composer">
+        <div id="box">
+          <textarea id="input" rows="1" placeholder="พิมพ์คำถามเกี่ยวกับงานวิจัยที่ต้องการค้น…"></textarea>
+          <button id="send" onclick="sendMsg()">ส่ง</button>
+        </div>
+        <div id="hint">ผู้ช่วยค้นได้เฉพาะจากคลังที่เชื่อมไว้ ถ้าไม่พบจะบอกว่าไม่พบ ไม่แต่งระเบียนขึ้นมา</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="scholar.js"></script>
+<script src="stou-ui.js"></script>
+</body>
+
+</html>

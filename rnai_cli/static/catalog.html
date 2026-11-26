@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <script>/* ฐาน URL: ใช้ได้ทั้งที่ราก "/" และใต้ "/scholar/" (Tailscale Funnel) */(function(){var p=location.pathname.replace(/\/(scholar\.html|catalog(\.html)?|guide(\.html)?|index\.html)?$/,'');document.write('<base href="'+p+'/">');})();</script>
+  <script src="stou-auth.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทำเนียบและสารบัญงานวิจัย แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 (482 รายการ)</title>
+<link rel="icon" type="image/png" href="oet_logo_gold.png">
+<link rel="apple-touch-icon" href="oet_logo_gold.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f8f7; --panel: #ffffff; --ink: #161b1a; --sub: #5a6562;
+  --line: #dfe5e2; --brand: #0b3945; --brand-ink: #0b3945; --gold: #b8860b;
+  --accent: #c2674a; --accent-tint: #f9efea; --ok: #1f6e4a; --radius: 12px;
+  --shadow-sm: 0 1px 3px rgba(11,57,69,0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111514; --panel: #1a201e; --ink: #eef2f0; --sub: #9ca8a4;
+    --line: #2b3330; --brand: #7fb8c4; --brand-ink: #a9d3dc; --gold: #e6c25a;
+    --accent: #e08f6f; --accent-tint: #2b211d; --ok: #6fcf97;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.25);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111514; --panel: #1a201e; --ink: #eef2f0; --sub: #9ca8a4;
+  --line: #2b3330; --brand: #7fb8c4; --brand-ink: #a9d3dc; --gold: #e6c25a;
+  --accent: #e08f6f; --accent-tint: #2b211d; --ok: #6fcf97;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.25);
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 14.5px/1.7 "Noto Sans Thai", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  margin: 0; padding: 0; -webkit-font-smoothing: antialiased;
+}
+header {
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow-sm);
+}
+.nav-seg {
+  display: inline-flex; align-items: center; gap: 4px; background: var(--bg);
+  border: 1px solid var(--line); padding: 3px; border-radius: 10px;
+}
+.nav-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+  border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--sub);
+  text-decoration: none; transition: all .15s ease; white-space: nowrap;
+}
+.nav-pill:hover { color: var(--ink); background: var(--panel); }
+.nav-pill.active { background: var(--brand); color: #fff; box-shadow: var(--shadow-sm); }
+:root[data-theme="dark"] .nav-pill.active, :root:not([data-theme="light"]) .nav-pill.active { color: #0e1719; }
+@media (max-width: 640px) {
+  header { padding: 10px 14px; }
+  .nav-seg { width: 100%; justify-content: space-between; overflow-x: auto; }
+  .nav-pill { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12px; }
+}
+.brand h1 { margin: 0; font-size: 18px; font-weight: 650; }
+.brand p { margin: 2px 0 0; font-size: 12px; color: var(--sub); }
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius);
+  font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); transition: all .15s ease;
+}
+.btn:hover { border-color: var(--brand); color: var(--brand); }
+.btn-primary { background: var(--brand-ink); color: var(--bg); border: 0; }
+:root[data-theme="dark"] .btn-primary, :root:not([data-theme="light"]) .btn-primary { color: #10201f; }
+.btn-primary:hover { opacity: .9; }
+
+.container { max-width: 1400px; margin: 0 auto; padding: 20px 24px; }
+
+/* ── กล่องสรุปภาพรวม ──────────────────────────────────── */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 16px;
+}
+.stat-val { font-size: 24px; font-weight: 700; color: var(--brand); }
+.stat-lbl { font-size: 12px; color: var(--sub); margin-top: 2px; }
+
+/* ── กล่องตัวกรอง ──────────────────────────────────────── */
+.filter-box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 20px;
+}
+.filter-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 10px;
+}
+@media (max-width: 900px) {
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+}
+input, select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 13px;
+}
+input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+
+/* ── ตารางระเบียน ──────────────────────────────────────── */
+.table-wrap {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow-x: auto; margin-bottom: 20px;
+}
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+th {
+  background: var(--bg); padding: 10px 12px; font-weight: 600; color: var(--sub);
+  border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 12px;
+}
+td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:hover td { background: var(--bg); }
+.tag {
+  display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px;
+  background: var(--accent-tint); color: var(--accent); margin-right: 4px; white-space: nowrap;
+}
+.tag-sub { background: var(--bg); color: var(--sub); border: 1px solid var(--line); }
+.link-handle {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px;
+  color: var(--brand); text-decoration: none; font-weight: 500;
+}
+.link-handle:hover { text-decoration: underline; }
+
+/* ── Pagination ────────────────────────────────────────── */
+.page-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  font-size: 13px; color: var(--sub); margin-bottom: 30px;
+}
+.page-acts { display: flex; gap: 6px; align-items: center; }
+</style>
+  <link rel="stylesheet" href="stou-theme.css">
+</head>
+<body>
+
+<header>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <img src="oet_logo_gold.png" width="38" height="32" alt="OET STOU" style="object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35)); flex-shrink:0;">
+    <div class="brand">
+      <h1>📚 ทำเนียบงานวิจัย แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 (482 ระเบียน)</h1>
+      <p>แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา · สำนักบัณฑิตศึกษา มหาวิทยาลัยสุโขทัยธรรมาธิราช</p>
+    </div>
+  </div>
+  <div class="nav-seg" role="navigation" aria-label="เมนูหลัก">
+    <a href="scholar.html" class="nav-pill">💬 ผู้ช่วยสืบค้น</a>
+    <a href="catalog" class="nav-pill active">📚 ทำเนียบ 482 เรื่อง</a>
+    <a href="guide" class="nav-pill">📖 คู่มือ 13 หมวดหมู่ (61 เรื่อง)</a>
+  </div>
+  <div class="header-actions">
+    <a href="edtech_stou_2555_2569.csv" download="edtech_stou_2555_2569.csv" class="btn btn-primary" style="background:var(--ok);">
+      📥 ดาวน์โหลด Excel (482 รายการ)
+    </a>
+  </div>
+</header>
+
+<div class="container">
+  <!-- ภาพรวมสถิติ -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="cntTotal">482</div>
+      <div class="stat-lbl" id="lblStatScope">ระเบียนแขนงเทคโนโลยีและสื่อสารการศึกษา (พ.ศ. 2555–2569)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="cntInst" style="color:var(--accent);">442</div>
+      <div class="stat-lbl">งานวิจัยสถาบัน / โครงการวิจัยคณาจารย์</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="cntIS" style="color:var(--gold);">39</div>
+      <div class="stat-lbl">การศึกษาค้นคว้าอิสระ (IS - แผน ข)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="cntThesis" style="color:var(--ok);">1</div>
+      <div class="stat-lbl">วิทยานิพนธ์ (ปริญญาโท แผน ก)</div>
+    </div>
+  </div>
+
+  <!-- แถบค้นหาและตัวกรอง -->
+  <div class="filter-box">
+    <div class="filter-grid">
+      <div>
+        <input id="qSearch" placeholder="🔍 ค้นชื่อเรื่อง, ผู้วิจัย, อาจารย์ที่ปรึกษา หรือรหัสระเบียน..." oninput="filterData()">
+      </div>
+      <div>
+        <select id="fType" onchange="filterData()">
+          <option value="">ทุกประเภทงาน (482 รายการ)</option>
+          <option value="institutional">งานวิจัยสถาบัน/โครงการวิจัยของคณาจารย์ (442 เรื่อง)</option>
+          <option value="is">การศึกษาค้นคว้าอิสระ แผน ข (39 เรื่อง)</option>
+          <option value="thesis">วิทยานิพนธ์ แผน ก (1 เรื่อง)</option>
+          <option value="dissertation">ดุษฎีนิพนธ์</option>
+        </select>
+      </div>
+      <div>
+        <select id="fMethod" onchange="filterData()">
+          <option value="">ทุกวิธีวิจัย</option>
+          <option value="r_and_d">วิจัยและพัฒนา (R&D)</option>
+          <option value="experimental">วิจัยเชิงทดลอง</option>
+          <option value="survey">วิจัยเชิงสำรวจ</option>
+        </select>
+      </div>
+      <div>
+        <select id="fDomain" onchange="filterData()">
+          <option value="">ทุกขอบข่าย (7 ขอบข่าย)</option>
+          <option value="การจัดการทางการศึกษา">การจัดการทางการศึกษา</option>
+          <option value="การสื่อสารทางการศึกษา">การสื่อสารทางการศึกษา</option>
+          <option value="วิธีการทางการศึกษา">วิธีการทางการศึกษา</option>
+          <option value="การประเมินทางการศึกษา">การประเมินทางการศึกษา</option>
+          <option value="พฤติกรรมทางการศึกษา">พฤติกรรมทางการศึกษา</option>
+          <option value="สภาพแวดล้อมทางการศึกษา">สภาพแวดล้อมทางการศึกษา</option>
+          <option value="การจัดระบบทางการศึกษา">การจัดระบบทางการศึกษา</option>
+        </select>
+      </div>
+      <div>
+        <select id="fYear" onchange="filterData()">
+          <option value="">ทุกปี พ.ศ. (2555–2569)</option>
+          <!-- Years will be injected -->
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- แถบระบุจำนวนผลลัพธ์และการแบ่งหน้า (ด้านบน) -->
+  <div class="page-bar">
+    <div>พบ <strong id="lblFilteredCount" style="color:var(--brand);">0</strong> รายการ (กำลังแสดงรายการที่ <span id="lblRange">0</span> จากคลังทั้งหมด <span id="lblTotalCount">482</span> รายการ)</div>
+    <div class="page-acts">
+      <label for="selPageSize" style="font-size:12px; color:var(--sub);">แสดงต่อหน้า:</label>
+      <select id="selPageSize" onchange="changePageSize(this.value)" style="width:auto; padding:4px 8px; font-size:12px;">
+        <option value="50">50 รายการ</option>
+        <option value="100" selected>100 รายการ</option>
+        <option value="200">200 รายการ</option>
+        <option value="all">แสดงทั้งหมด</option>
+      </select>
+      <button class="btn" onclick="prevPage()" id="btnPrev">◀ ย้อนกลับ</button>
+      <span id="lblPage" style="font-weight:600;">หน้า 1 / 1</span>
+      <button class="btn" onclick="nextPage()" id="btnNext">ถัดไป ▶</button>
+    </div>
+  </div>
+
+  <!-- ตารางข้อมูล -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:50px;">ลำดับ</th>
+          <th style="width:70px;">ปี พ.ศ.</th>
+          <th style="width:130px;">ประเภท / ขอบข่าย</th>
+          <th>ชื่อเรื่องงานวิจัย</th>
+          <th style="width:180px;">ผู้วิจัย / ที่ปรึกษา</th>
+          <th style="width:140px;">ระเบียบวิธีวิจัย</th>
+          <th style="width:100px;">ฉบับเต็ม</th>
+        </tr>
+      </thead>
+      <tbody id="tblBody">
+        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--sub);">กำลังโหลดข้อมูล 482 รายการ…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- แถบระบุจำนวนผลลัพธ์และการแบ่งหน้า (ด้านล่าง) -->
+  <div class="page-bar" style="margin-top: 14px;">
+    <div>พบ <strong id="lblFilteredCountBottom" style="color:var(--brand);">0</strong> รายการ (กำลังแสดงรายการที่ <span id="lblRangeBottom">0</span> จากคลังทั้งหมด <span id="lblTotalCountBottom">482</span> รายการ)</div>
+    <div class="page-acts">
+      <button class="btn" onclick="prevPage()" id="btnPrevBottom">◀ ย้อนกลับ</button>
+      <span id="lblPageBottom" style="font-weight:600;">หน้า 1 / 1</span>
+      <button class="btn" onclick="nextPage()" id="btnNextBottom">ถัดไป ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let allData = [];
+let filteredData = [];
+let currentPage = 1;
+let pageSize = 100;
+let currentScope = 'edtech';
+
+function changePageSize(val) {
+  pageSize = val === 'all' ? 'all' : parseInt(val, 10);
+  currentPage = 1;
+  renderTable();
+}
+
+const WORK_LABEL = {
+  institutional: 'งานวิจัยสถาบัน/คณาจารย์',
+  thesis: 'วิทยานิพนธ์ (แผน ก)',
+  is: 'การศึกษาค้นคว้าอิสระ (แผน ข)',
+  dissertation: 'ดุษฎีนิพนธ์'
+};
+const METHOD_LABEL = {
+  r_and_d: 'วิจัยและพัฒนา (R&D)',
+  experimental: 'วิจัยเชิงทดลอง',
+  survey: 'วิจัยเชิงสำรวจ'
+};
+
+function isEdTech(d) {
+  if (d.p === 'เทคโนโลยีและสื่อสารการศึกษา') return true;
+  const text = `${d.p || ''} ${d.t || ''}`.toLowerCase();
+  return text.includes('เทคโนโลยีและสื่อสารการศึกษา');
+}
+
+function updateStats() {
+  const base = allData;
+  document.getElementById('cntTotal').textContent = base.length.toLocaleString();
+  const elInst = document.getElementById('cntInst');
+  if (elInst) elInst.textContent = base.filter(d => d.w === 'institutional').length.toLocaleString();
+  document.getElementById('cntIS').textContent = base.filter(d => d.w === 'is').length.toLocaleString();
+  document.getElementById('cntThesis').textContent = base.filter(d => d.w === 'thesis').length.toLocaleString();
+  document.getElementById('lblStatScope').textContent = 'ระเบียนแขนงเทคโนโลยีและสื่อสารการศึกษา (พ.ศ. 2555–2569)';
+  document.getElementById('lblTotalCount').textContent = base.length.toLocaleString();
+  document.getElementById('lblTotalCountBottom').textContent = base.length.toLocaleString();
+}
+
+async function init() {
+  try {
+    const res = await fetch('api/scholar/catalog');
+    allData = await res.json();
+    
+    // Sort desc by year, then record_id
+    allData.sort((a, b) => (b.y || 0) - (a.y || 0));
+
+    // Populate Year dropdown
+    const years = [...new Set(allData.map(d => d.y).filter(Boolean))].sort((a,b) => b - a);
+    const ySel = document.getElementById('fYear');
+    years.forEach(y => {
+      const opt = document.createElement('option');
+      opt.value = y;
+      opt.textContent = `พ.ศ. ${y}`;
+      ySel.appendChild(opt);
+    });
+
+    // ตรวจสอบพารามิเตอร์ URL (เช่น ?q=ศันสนีย์)
+    const urlParams = new URLSearchParams(window.location.search);
+    const qParam = urlParams.get('q');
+    if (qParam) {
+      document.getElementById('qSearch').value = qParam;
+    }
+    updateStats();
+    filterData();
+  } catch (e) {
+    document.getElementById('tblBody').innerHTML = 
+      `<tr><td colspan="7" style="text-align:center; padding:30px; color:red;">โหลดข้อมูลไม่สำเร็จ: ${e.message}</td></tr>`;
+  }
+}
+
+function filterData() {
+  const q = document.getElementById('qSearch').value.trim().toLowerCase();
+  const fType = document.getElementById('fType').value;
+  const fMethod = document.getElementById('fMethod').value;
+  const fDomain = document.getElementById('fDomain').value;
+  const fYear = document.getElementById('fYear').value;
+
+  const baseData = allData;
+
+  filteredData = baseData.filter(d => {
+    if (fType && d.w !== fType) return false;
+    if (fMethod && d.m !== fMethod) return false;
+    if (fDomain && d.dom !== fDomain) return false;
+    if (fYear && String(d.y) !== fYear) return false;
+    if (q) {
+      const haystack = `${d.id} ${d.t || ''} ${d.a || ''} ${d.adv || ''} ${d.p || ''}`.toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const total = filteredData.length;
+  const effectiveSize = pageSize === 'all' ? (total || 1) : pageSize;
+  const totalPages = Math.ceil(total / effectiveSize) || 1;
+
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+
+  const start = (currentPage - 1) * effectiveSize;
+  const end = Math.min(start + effectiveSize, total);
+  const pageRows = filteredData.slice(start, end);
+
+  const rangeStr = total > 0 ? `${(start + 1).toLocaleString()}–${end.toLocaleString()}` : '0';
+  const pageStr = `หน้า ${currentPage} / ${totalPages}`;
+
+  ['lblFilteredCount', 'lblFilteredCountBottom'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = total.toLocaleString();
+  });
+  ['lblTotalCount', 'lblTotalCountBottom'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = allData.length.toLocaleString();
+  });
+  ['lblRange', 'lblRangeBottom'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = rangeStr;
+  });
+  ['lblPage', 'lblPageBottom'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = pageStr;
+  });
+  ['btnPrev', 'btnPrevBottom'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = currentPage <= 1;
+  });
+  ['btnNext', 'btnNextBottom'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = currentPage >= totalPages;
+  });
+
+  const tbody = document.getElementById('tblBody');
+  if (!pageRows.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--sub);">ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = pageRows.map((r, i) => {
+    const idx = start + i + 1;
+    const wt = WORK_LABEL[r.w] || r.w || '-';
+    const meth = METHOD_LABEL[r.m] || r.m || '-';
+    return `
+      <tr>
+        <td style="color:var(--sub);">${idx}</td>
+        <td style="white-space:nowrap;"><strong>${r.y || '-'}</strong></td>
+        <td>
+          <span class="tag">${wt}</span>
+          ${r.dom ? `<span class="tag tag-sub" style="margin-top:3px;">${r.dom}</span>` : ''}
+        </td>
+        <td>
+          <div style="font-weight:600; line-height:1.45; margin-bottom:4px;">${r.t || '(ไม่มีชื่อภาษาไทย)'}</div>
+          <div style="font-size:11px; color:var(--sub);">รหัส: ${r.id}</div>
+        </td>
+        <td>
+          <div><strong>${r.a || '-'}</strong></div>
+          ${(r.adv && (Array.isArray(r.adv) ? r.adv.length : true)) ? `<div style="font-size:11px; color:var(--sub); margin-top:2px;">ที่ปรึกษา: ${Array.isArray(r.adv) ? r.adv.join(', ') : r.adv}</div>` : (r.w === 'institutional' ? `<div style="font-size:11px; color:var(--accent); margin-top:2px;">งานวิจัยคณาจารย์</div>` : '')}
+        </td>
+        <td><span class="tag tag-sub">${meth}</span></td>
+        <td>
+          ${r.u ? `<a href="${r.u}" target="_blank" rel="noopener" class="link-handle">เปิด STOUIR ↗</a>` : '-'}
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function prevPage() {
+  if (currentPage > 1) {
+    currentPage--;
+    renderTable();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function nextPage() {
+  const effectiveSize = pageSize === 'all' ? filteredData.length : pageSize;
+  const totalPages = Math.ceil(filteredData.length / effectiveSize) || 1;
+  if (currentPage < totalPages) {
+    currentPage++;
+    renderTable();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+init();
+</script>
+<script src="stou-ui.js"></script>
+</body>
+</html>

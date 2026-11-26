@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <script>/* ฐาน URL: ใช้ได้ทั้งที่ราก "/" และใต้ "/scholar/" (Tailscale Funnel) */(function(){var p=location.pathname.replace(/\/(scholar\.html|catalog(\.html)?|guide(\.html)?|index\.html)?$/,'');document.write('<base href="'+p+'/">');})();</script>
+  <script src="stou-auth.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือและระเบียบบัณฑิตศึกษา มสธ. (13 หมวดหมู่ 61 เรื่อง)</title>
+<link rel="icon" type="image/png" href="oet_logo_gold.png">
+<link rel="apple-touch-icon" href="oet_logo_gold.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f8f7; --panel: #ffffff; --ink: #161b1a; --sub: #5a6562;
+  --line: #dfe5e2; --brand: #0b3945; --brand-ink: #0b3945; --gold: #b8860b;
+  --accent: #c2674a; --accent-tint: #f9efea; --ok: #1f6e4a; --ok-tint: #e8f5ee; --radius: 12px;
+  --shadow-sm: 0 1px 3px rgba(11,57,69,0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111514; --panel: #1a201e; --ink: #eef2f0; --sub: #9ca8a4;
+    --line: #2b3330; --brand: #7fb8c4; --brand-ink: #a9d3dc; --gold: #e6c25a;
+    --accent: #e08f6f; --accent-tint: #2b211d; --ok: #6fcf97; --ok-tint: #172820;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.25);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111514; --panel: #1a201e; --ink: #eef2f0; --sub: #9ca8a4;
+  --line: #2b3330; --brand: #7fb8c4; --brand-ink: #a9d3dc; --gold: #e6c25a;
+  --accent: #e08f6f; --accent-tint: #2b211d; --ok: #6fcf97; --ok-tint: #172820;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.25);
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 14.5px/1.7 "Noto Sans Thai", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  margin: 0; padding: 0; -webkit-font-smoothing: antialiased;
+}
+header {
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm);
+}
+.nav-seg {
+  display: inline-flex; align-items: center; gap: 4px; background: var(--bg);
+  border: 1px solid var(--line); padding: 3px; border-radius: 10px;
+}
+.nav-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+  border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--sub);
+  text-decoration: none; transition: all .15s ease; white-space: nowrap;
+}
+.nav-pill:hover { color: var(--ink); background: var(--panel); }
+.nav-pill.active { background: var(--brand); color: #fff; box-shadow: var(--shadow-sm); }
+:root[data-theme="dark"] .nav-pill.active, :root:not([data-theme="light"]) .nav-pill.active { color: #0e1719; }
+@media (max-width: 640px) {
+  header { padding: 10px 14px; }
+  .nav-seg { width: 100%; justify-content: space-between; overflow-x: auto; }
+  .nav-pill { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12px; }
+}
+.brand h1 { margin: 0; font-size: 18px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.brand p { margin: 2px 0 0; font-size: 12px; color: var(--sub); }
+.header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius);
+  font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); transition: all .15s ease;
+}
+.btn:hover { border-color: var(--brand); color: var(--brand); }
+.btn-primary { background: var(--brand-ink); color: var(--bg); border: 0; }
+:root[data-theme="dark"] .btn-primary, :root:not([data-theme="light"]) .btn-primary { color: #10201f; }
+.btn-primary:hover { opacity: .9; }
+
+.container { max-width: 1400px; margin: 0 auto; padding: 20px 24px; }
+
+/* ── ภาพรวมสถิติ ───────────────────────────────────────── */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 18px;
+}
+.stat-val { font-size: 26px; font-weight: 700; color: var(--brand); }
+.stat-lbl { font-size: 12px; color: var(--sub); margin-top: 2px; }
+
+/* ── แถบตัวกรองและค้นหา ──────────────────────────────────── */
+.filter-box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 20px;
+}
+.filter-row {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+}
+.search-input-wrap {
+  flex: 2; min-width: 280px; position: relative;
+}
+input, select {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 13.5px;
+}
+input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+
+/* ── หมวดหมู่ Chips ─────────────────────────────────────── */
+.category-chips {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
+}
+.cat-chip {
+  padding: 5px 12px; border-radius: 20px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--sub); font-size: 12px; cursor: pointer;
+  transition: all .15s ease; display: inline-flex; align-items: center; gap: 6px;
+}
+.cat-chip:hover { border-color: var(--brand); color: var(--brand); }
+.cat-chip.active { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 600; }
+.cat-badge-num {
+  font-size: 10.5px; padding: 1px 6px; border-radius: 10px; background: rgba(0,0,0,0.08);
+}
+.cat-chip.active .cat-badge-num { background: rgba(255,255,255,0.25); }
+
+/* ── มุมมองและการแสดงผล ──────────────────────────────────── */
+.view-toggle-bar {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+}
+.view-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.view-toggle button {
+  padding: 6px 14px; border: 0; background: var(--panel); color: var(--sub);
+  font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.view-toggle button.active { background: var(--brand); color: #fff; font-weight: 600; }
+
+/* ── การ์ดหมวดหมู่ (Category Section) ─────────────────────── */
+.cat-section {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  margin-bottom: 20px; overflow: hidden;
+}
+.cat-header {
+  padding: 14px 20px; background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+}
+.cat-header:hover { opacity: .95; }
+.cat-title { font-size: 16px; font-weight: 650; margin: 0; display: flex; align-items: center; gap: 10px; }
+.cat-count-badge {
+  font-size: 11px; padding: 2px 8px; border-radius: 12px; background: var(--ok-tint); color: var(--ok); font-weight: 600;
+}
+.docs-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px; padding: 18px 20px;
+}
+.doc-card {
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+  background: var(--panel); display: flex; flex-direction: column; justify-content: space-between;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.doc-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+.doc-card-top { margin-bottom: 12px; }
+.doc-id-pill {
+  font-size: 10.5px; font-family: ui-monospace, monospace; color: var(--sub);
+  background: var(--bg); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-bottom: 6px;
+}
+.doc-title { font-size: 15px; font-weight: 650; margin: 0 0 8px; line-height: 1.4; color: var(--ink); }
+.doc-summary { font-size: 12.5px; color: var(--sub); line-height: 1.5; margin-bottom: 10px; }
+.key-points-list {
+  margin: 8px 0; padding-left: 18px; font-size: 12px; color: var(--sub); line-height: 1.5;
+}
+.doc-card-actions {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line);
+}
+.btn-doc-link {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 6px;
+  font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid var(--brand);
+  color: var(--brand); background: transparent; transition: all .15s ease;
+}
+.btn-doc-link:hover { background: var(--brand); color: #fff; }
+.btn-doc-pdf {
+  border-color: var(--accent); color: var(--accent);
+}
+.btn-doc-pdf:hover { background: var(--accent); color: #fff; }
+.btn-doc-ask {
+  border-color: var(--line); color: var(--sub); margin-left: auto;
+}
+.btn-doc-ask:hover { border-color: var(--brand); color: var(--brand); background: var(--bg); }
+
+/* ── มุมมองแบบตาราง ─────────────────────────────────────── */
+.table-wrap {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+th {
+  background: var(--bg); padding: 11px 14px; font-weight: 600; color: var(--sub);
+  border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 12px;
+}
+td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:hover td { background: var(--bg); }
+.tag-cat {
+  display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px;
+  background: var(--ok-tint); color: var(--ok); font-weight: 500; white-space: nowrap;
+}
+</style>
+  <link rel="stylesheet" href="stou-theme.css">
+</head>
+<body>
+
+<header>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <img src="oet_logo_gold.png" width="38" height="32" alt="OET STOU" style="object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35)); flex-shrink:0;">
+    <div class="brand">
+      <h1>📖 คู่มือและระเบียบบัณฑิตศึกษา มสธ.</h1>
+      <p>คลังข้อมูลระเบียบคู่มือทางการ สำนักบัณฑิตศึกษา มหาวิทยาลัยสุโขทัยธรรมาธิราช · 13 หมวดหมู่ (61 เรื่อง)</p>
+    </div>
+  </div>
+  <div class="nav-seg" role="navigation" aria-label="เมนูหลัก">
+    <a href="scholar.html" class="nav-pill">💬 ผู้ช่วยสืบค้น</a>
+    <a href="catalog" class="nav-pill">📚 ทำเนียบ 482 เรื่อง</a>
+    <a href="guide" class="nav-pill active">📖 คู่มือ 13 หมวดหมู่ (61 เรื่อง)</a>
+  </div>
+  <div class="header-actions">
+    <a href="https://www.stou.ac.th/thai/grad_stdy/Masters/" target="_blank" class="btn btn-primary" title="เปิดหน้าเว็บทางการของสำนักบัณฑิตศึกษา มสธ.">
+      🌐 หน้าเว็บทางการ มสธ.
+    </a>
+    <button class="btn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">🌙</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- ภาพรวมสถิติ -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="cntCategories">13</div>
+      <div class="stat-lbl">หมวดหมู่บริการระดับบัณฑิตศึกษา</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="cntDocs" style="color:var(--ok);">61</div>
+      <div class="stat-lbl">เอกสาร ระเบียบ และแบบฟอร์ม PDF</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--accent);">100%</div>
+      <div class="stat-lbl">ลิงก์ตรงและดาวน์โหลดเอกสารทางการ มสธ.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--brand);">2569</div>
+      <div class="stat-lbl">อัปเดตข้อมูลล่าสุดตามประกาศปี พ.ศ. 2569</div>
+    </div>
+  </div>
+
+  <!-- แถบค้นหาและตัวกรองหมวดหมู่ -->
+  <div class="filter-box">
+    <div class="filter-row">
+      <div class="search-input-wrap">
+        <input id="qSearch" placeholder="🔍 ค้นหาคู่มือ, ระเบียบ, แบบฟอร์ม, ลิงก์ดาวน์โหลด (เช่น iThesis, ปฏิทิน, STOU-EPT, บศ.01, ภาษาอังกฤษ)..." oninput="filterGuides()">
+      </div>
+      <div style="flex:1; min-width:200px;">
+        <select id="selCategory" onchange="onCategorySelectChange()">
+          <option value="">ทุกหมวดหมู่ (13 หมวดหมู่ 61 เรื่อง)</option>
+        </select>
+      </div>
+      <div>
+        <button class="btn" onclick="resetFilters()">ล้างตัวกรอง</button>
+      </div>
+    </div>
+
+    <!-- ปุ่มเลือกหมวดหมู่ด่วน (Category Chips) -->
+    <div class="category-chips" id="catChips">
+      <!-- สร้างผ่าน JS -->
+    </div>
+  </div>
+
+  <!-- แถบสลับมุมมอง -->
+  <div class="view-toggle-bar">
+    <div style="font-size:13px; color:var(--sub);">
+      แสดงผล: <strong id="lblFoundCount" style="color:var(--ink);">61</strong> เรื่อง จาก <strong id="lblCatActiveName">ทุกหมวดหมู่</strong>
+    </div>
+    <div class="view-toggle">
+      <button id="btnViewCard" class="active" onclick="switchView('card')">🗂️ การ์ดแยกหมวดหมู่</button>
+      <button id="btnViewTable" onclick="switchView('table')">📊 ตารางสรุป 61 เรื่อง</button>
+    </div>
+  </div>
+
+  <!-- คอนเทนต์: มุมมองการ์ด (Card View) -->
+  <div id="cardView">
+    <div id="categoriesContainer">
+      <p style="text-align:center; padding:40px; color:var(--sub);">กำลังโหลดคลังคู่มือบัณฑิตศึกษา 13 หมวดหมู่…</p>
+    </div>
+  </div>
+
+  <!-- คอนเทนต์: มุมมองตาราง (Table View) -->
+  <div id="tableView" style="display:none;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45px; text-align:center;">#</th>
+            <th style="width:190px;">หมวดหมู่บริการ</th>
+            <th style="width:260px;">ชื่อเรื่อง / คู่มือ</th>
+            <th>สาระสำคัญและแนวปฏิบัติ</th>
+            <th style="width:170px;">ลิงก์และเอกสารทางการ</th>
+            <th style="width:90px; text-align:center;">สอบถาม AI</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- สร้างผ่าน JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+let allDocs = [];
+let categories = [];
+let activeCategory = '';
+let currentView = 'card';
+
+const CATEGORY_ICONS = {
+  "ข้อมูลการเรียนการสอนระดับบัณฑิตศึกษา / ช่องทางการติดต่อ": "📞",
+  "รับสมัครนักศึกษาใหม่": "📝",
+  "การสอบ": "📋",
+  "ข่าวประชาสัมพันธ์": "📢",
+  "ระบบบริการนักศึกษา": "👥",
+  "ระบบสารสนเทศงานทะเบียน/บริการการศึกษา": "💻",
+  "ดุษฎีนิพนธ์/วิทยานิพนธ์/การศึกษาค้นคว้าอิสระ": "📑",
+  "การเรียนการสอน": "🎓",
+  "การสำเร็จการศึกษา": "🏆",
+  "การรับคำร้อง": "📄",
+  "การลงทะเบียนเรียน": "✍️",
+  "Download": "📥",
+  "Download แบบฟอร์มและคู่มือ": "📥",
+  "สารพันความรู้": "💡"
+};
+
+function getIcon(cat) {
+  return CATEGORY_ICONS[cat] || "📘";
+}
+
+// ── โหลดข้อมูลจาก API ───────────────────────────────────────
+async function loadData() {
+  try {
+    const res = await fetch('api/scholar/guide/all');
+    allDocs = await res.json();
+    
+    // โหลดหมวดหมู่
+    const catRes = await fetch('api/scholar/guide/categories');
+    const catData = await catRes.json();
+    categories = Array.isArray(catData) ? catData : (catData.categories || []);
+
+    document.getElementById('cntDocs').textContent = allDocs.length;
+    document.getElementById('cntCategories').textContent = categories.length || 13;
+
+    renderCategoryChips();
+    renderCategoryDropdown();
+    renderGuides();
+  } catch (err) {
+    console.error('Failed to load guide data:', err);
+    document.getElementById('categoriesContainer').innerHTML = 
+      `<p style="text-align:center; padding:40px; color:var(--accent);">ไม่สามารถโหลดข้อมูลคู่มือได้ กรุณาลองใหม่อีกครั้ง</p>`;
+  }
+}
+
+// ── เรนเดอร์ Chips หมวดหมู่ ────────────────────────────────
+function renderCategoryChips() {
+  const container = document.getElementById('catChips');
+  let html = `<div class="cat-chip ${activeCategory === '' ? 'active' : ''}" onclick="selectCategory('')">
+    ทั้งหมด <span class="cat-badge-num">${allDocs.length}</span>
+  </div>`;
+
+  categories.forEach(c => {
+    const icon = getIcon(c.category);
+    const isActive = activeCategory === c.category;
+    html += `<div class="cat-chip ${isActive ? 'active' : ''}" onclick="selectCategory('${c.category}')">
+      ${icon} ${c.category} <span class="cat-badge-num">${c.count}</span>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+// ── เรนเดอร์ Dropdown ─────────────────────────────────────
+function renderCategoryDropdown() {
+  const sel = document.getElementById('selCategory');
+  let html = `<option value="">ทุกหมวดหมู่ (13 หมวดหมู่ 61 เรื่อง)</option>`;
+  categories.forEach(c => {
+    html += `<option value="${c.category}">${getIcon(c.category)} ${c.category} (${c.count} เรื่อง)</option>`;
+  });
+  sel.innerHTML = html;
+}
+
+function onCategorySelectChange() {
+  const sel = document.getElementById('selCategory');
+  selectCategory(sel.value);
+}
+
+function selectCategory(cat) {
+  activeCategory = cat;
+  document.getElementById('selCategory').value = cat;
+  renderCategoryChips();
+  filterGuides();
+}
+
+function resetFilters() {
+  document.getElementById('qSearch').value = '';
+  selectCategory('');
+}
+
+// ── กรองและเรนเดอร์ ─────────────────────────────────────────
+function filterGuides() {
+  const q = (document.getElementById('qSearch').value || '').trim().toLowerCase();
+  
+  let filtered = allDocs.filter(d => {
+    if (activeCategory && d.category !== activeCategory) return false;
+    if (!q) return true;
+    const hay = `${d.title} ${d.summary} ${d.category} ${(d.key_points || []).join(' ')} ${d.official_ref || ''}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  document.getElementById('lblFoundCount').textContent = filtered.length;
+  document.getElementById('lblCatActiveName').textContent = activeCategory || 'ทุกหมวดหมู่';
+
+  if (currentView === 'card') {
+    renderCardView(filtered);
+  } else {
+    renderTableView(filtered);
+  }
+}
+
+function renderGuides() {
+  filterGuides();
+}
+
+// ── เรนเดอร์มุมมองการ์ด ─────────────────────────────────────
+function renderCardView(docs) {
+  const container = document.getElementById('categoriesContainer');
+  if (docs.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:60px 20px; color:var(--sub); background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);">
+      <h3>ไม่พบข้อมูลคู่มือที่ตรงกับคำค้นหา</h3>
+      <p>ลองใช้คำค้นอื่น เช่น iThesis, ปฏิทินการศึกษา, STOU-EPT, บศ.01 หรือล้างคำค้นหา</p>
+    </div>`;
+    return;
+  }
+
+  // จัดกลุ่มตาม Category
+  const grouped = {};
+  docs.forEach(d => {
+    const c = d.category || 'อื่นๆ';
+    if (!grouped[c]) grouped[c] = [];
+    grouped[c].push(d);
+  });
+
+  let html = '';
+  for (const [catName, catDocs] of Object.entries(grouped)) {
+    const icon = getIcon(catName);
+    html += `
+      <section class="cat-section">
+        <div class="cat-header">
+          <h2 class="cat-title">
+            <span>${icon}</span>
+            <span>${catName}</span>
+          </h2>
+          <span class="cat-count-badge">${catDocs.length} เรื่อง</span>
+        </div>
+        <div class="docs-grid">
+          ${catDocs.map(d => renderDocCard(d)).join('')}
+        </div>
+      </section>
+    `;
+  }
+  container.innerHTML = html;
+}
+
+function renderDocCard(d) {
+  const isPdf = (d.download_url && d.download_url.endsWith('.pdf')) || (d.url && d.url.endsWith('.pdf'));
+  const linkLabel = isPdf ? '📥 ดาวน์โหลด PDF' : '🌐 เปิดลิงก์ทางการ';
+  const targetUrl = d.download_url || d.url || '#';
+  const targetClass = isPdf ? 'btn-doc-pdf' : '';
+
+  const keyPointsHtml = (d.key_points && d.key_points.length > 0)
+    ? `<ul class="key-points-list">
+        ${d.key_points.slice(0, 3).map(k => `<li>${escapeHtml(k)}</li>`).join('')}
+       </ul>`
+    : '';
+
+  const askQuery = encodeURIComponent(`ขอข้อมูลและรายละเอียดเกี่ยวกับเรื่อง: ${d.title}`);
+
+  return `
+    <div class="doc-card">
+      <div class="doc-card-top">
+        <div class="doc-id-pill">${d.doc_id || ''}</div>
+        <h3 class="doc-title">${escapeHtml(d.title)}</h3>
+        <div class="doc-summary">${escapeHtml(d.summary || '')}</div>
+        ${keyPointsHtml}
+      </div>
+      <div class="doc-card-actions">
+        ${targetUrl !== '#' ? `
+          <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="btn-doc-link ${targetClass}">
+            ${linkLabel}
+          </a>
+        ` : ''}
+        ${d.official_ref && d.official_ref !== targetUrl ? `
+          <a href="${d.official_ref}" target="_blank" rel="noopener noreferrer" class="btn-doc-link" title="หน้าเว็บต้นทาง">
+            🔗 หน้าหลัก มสธ.
+          </a>
+        ` : ''}
+        <a href="scholar.html?ask=${askQuery}" class="btn-doc-link btn-doc-ask" title="ถามเรื่องนี้ในห้องแชทสืบค้น AI">
+          💬 ถาม AI
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+// ── เรนเดอร์มุมมองตาราง ─────────────────────────────────────
+function renderTableView(docs) {
+  const tbody = document.getElementById('tableBody');
+  if (docs.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:40px; color:var(--sub);">ไม่พบข้อมูลคู่มือที่ตรงกับคำค้นหา</td></tr>`;
+    return;
+  }
+
+  let html = '';
+  docs.forEach((d, idx) => {
+    const isPdf = (d.download_url && d.download_url.endsWith('.pdf')) || (d.url && d.url.endsWith('.pdf'));
+    const linkLabel = isPdf ? '📥 ดาวน์โหลด PDF' : '🌐 หน้าเว็บทางการ';
+    const targetUrl = d.download_url || d.url || '#';
+    const askQuery = encodeURIComponent(`ขอข้อมูลและรายละเอียดเกี่ยวกับเรื่อง: ${d.title}`);
+
+    html += `
+      <tr>
+        <td style="text-align:center; color:var(--sub);">${idx + 1}</td>
+        <td>
+          <span class="tag-cat">${getIcon(d.category)} ${escapeHtml(d.category)}</span>
+          <div style="font-size:11px; color:var(--sub); margin-top:4px; font-family:ui-monospace, monospace;">${d.doc_id}</div>
+        </td>
+        <td>
+          <strong style="color:var(--ink); font-size:14px;">${escapeHtml(d.title)}</strong>
+        </td>
+        <td>
+          <div style="font-size:12.5px; color:var(--ink); margin-bottom:4px;">${escapeHtml(d.summary || '')}</div>
+          ${d.key_points && d.key_points.length > 0 ? `
+            <div style="font-size:11.5px; color:var(--sub);">
+              • ${escapeHtml(d.key_points[0])}
+            </div>
+          ` : ''}
+        </td>
+        <td>
+          ${targetUrl !== '#' ? `
+            <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="btn-doc-link ${isPdf ? 'btn-doc-pdf' : ''}" style="margin-bottom:4px; display:inline-block;">
+              ${linkLabel}
+            </a>
+          ` : '-'}
+        </td>
+        <td style="text-align:center;">
+          <a href="scholar.html?ask=${askQuery}" class="btn" style="padding:4px 8px; font-size:11.5px;" title="ส่งคำถามเข้าห้องแชท">
+            💬 ถาม
+          </a>
+        </td>
+      </tr>
+    `;
+  });
+  tbody.innerHTML = html;
+}
+
+// ── สลับมุมมอง ──────────────────────────────────────────────
+function switchView(view) {
+  currentView = view;
+  document.getElementById('btnViewCard').classList.toggle('active', view === 'card');
+  document.getElementById('btnViewTable').classList.toggle('active', view === 'table');
+  document.getElementById('cardView').style.display = view === 'card' ? 'block' : 'none';
+  document.getElementById('tableView').style.display = view === 'table' ? 'block' : 'none';
+  filterGuides();
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = root.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  localStorage.setItem('scholar_theme', next);
+}
+
+// โหลดธีมที่บันทึกไว้
+(function() {
+  const saved = localStorage.getItem('scholar_theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+
+loadData();
+</script>
+<script src="stou-ui.js"></script>
+</body>
+</html>

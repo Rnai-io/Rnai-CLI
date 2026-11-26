@@ -9,12 +9,39 @@ import time
 import uuid
 from pathlib import Path
 
-HIST_DIR = Path.home() / ".rnai" / "history"
-DEFAULT_WORKSPACE_DIR = Path.home() / "RnaiWorkspace"
+def _resolve_hist_dir() -> Path:
+    try:
+        p = Path.home() / ".rnai" / "history"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+    except (PermissionError, OSError):
+        p = Path(__file__).resolve().parent.parent / ".rnai" / "history"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+
+def _resolve_workspace_dir() -> Path:
+    try:
+        p = Path.home() / "RnaiWorkspace"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+    except (PermissionError, OSError):
+        p = Path(__file__).resolve().parent.parent / "RnaiWorkspace"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+
+HIST_DIR = _resolve_hist_dir()
+DEFAULT_WORKSPACE_DIR = _resolve_workspace_dir()
 
 
 def _path(session_id: str) -> Path:
-    return HIST_DIR / f"{session_id}.json"
+    base = HIST_DIR
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+    except (PermissionError, OSError):
+        base = _resolve_hist_dir()
+    return base / f"{session_id}.json"
 
 
 def _safe_slug(text: str) -> str:
@@ -149,9 +176,13 @@ def new_session(
     memory_path: str = "",
     create_folder: bool = True,
     create_memory: bool = True,
+    session_id: str = "",
 ) -> str:
-    HIST_DIR.mkdir(parents=True, exist_ok=True)
-    sid = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
+    try:
+        HIST_DIR.mkdir(parents=True, exist_ok=True)
+    except (PermissionError, OSError):
+        pass
+    sid = session_id.strip() if session_id else (time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6])
 
     title_clean = (title or "สนทนาใหม่").strip()[:100]
     folder_clean = (folder_path or "").strip()
@@ -262,10 +293,20 @@ def append(session_id: str, role: str, content: str, model: str = "") -> None:
 
 
 def list_sessions(limit: int = 50) -> list[dict]:
-    if not HIST_DIR.exists():
-        return []
+    hist_dir = HIST_DIR
+    try:
+        if not hist_dir.exists():
+            return []
+    except (PermissionError, OSError):
+        hist_dir = _resolve_hist_dir()
+        if not hist_dir.exists():
+            return []
     items = []
-    for p in HIST_DIR.glob("*.json"):
+    try:
+        files = list(hist_dir.glob("*.json"))
+    except (PermissionError, OSError):
+        return []
+    for p in files:
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
             items.append({

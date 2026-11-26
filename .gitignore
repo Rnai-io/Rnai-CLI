@@ -4,3 +4,8 @@ __pycache__/
 .DS_Store
 .env
 *.env
+.rnai/
+rnai_mobile/build/
+rnai_mobile/.dart_tool/
+*.gguf
+Claude outputs/

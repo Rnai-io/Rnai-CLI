@@ -12,6 +12,7 @@ dependencies = [
 [project.scripts]
 rnai = "rnai_cli.main:app"
 rnai-student = "rnai_cli.student_main:app"
+rnai-scholar = "rnai_cli.scholar_main:app"
 
 
 [build-system]
@@ -22,5 +23,6 @@ build-backend = "setuptools.build_meta"
 include = ["rnai_cli*"]
 
 [tool.setuptools.package-data]
-rnai_cli = ["static/*", "prompts/*.txt"]
-
+# *.json จำเป็นสำหรับ scholar_archive.json และ research_corpus.json
+# ถ้าไม่ใส่ แพ็กเกจที่ติดตั้งแล้วจะหาคลังไม่เจอและคืนผลว่างเสมอ
+rnai_cli = ["static/*", "prompts/*.txt", "*.json"]
