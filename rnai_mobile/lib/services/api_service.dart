@@ -109,6 +109,84 @@ class ApiService {
     }
   }
 
+  /// แชทแบบ streaming — ส่งเหตุการณ์ทีละตัวทันทีที่เซิร์ฟเวอร์ส่งมา
+  /// {'type': 'status'|'delta'|'reset'|'done'|'error', ...}
+  /// เมื่อผิดพลาดจะส่ง {'type': 'error', 'error': ..., 'kind': 'auth'|'rate'|'server'|'timeout'|'network'}
+  /// ถ้าเซิร์ฟเวอร์ยังเป็นรุ่นเก่า (ไม่มี /chat/stream) จะถอยไปใช้ sendScholarChat แล้วส่งผลเป็น done
+  Stream<Map<String, dynamic>> streamScholarChat(
+    String message, {
+    String sessionId = 'mobile-default',
+    List<Map<String, String>> history = const [],
+  }) async* {
+    final client = http.Client();
+    try {
+      final req = http.Request('POST', Uri.parse('$_baseUrl/api/scholar/chat/stream'))
+        ..headers.addAll({..._headers, 'Accept': 'application/x-ndjson', 'X-Session-ID': sessionId})
+        ..body = jsonEncode({'message': message, 'history': history});
+
+      final http.StreamedResponse res;
+      try {
+        res = await client.send(req).timeout(const Duration(seconds: 30));
+      } on TimeoutException {
+        yield {'type': 'error', 'error': 'เซิร์ฟเวอร์ใช้เวลานานเกินไป', 'kind': 'timeout'};
+        return;
+      }
+
+      if (res.statusCode == 404) {
+        final r = await sendScholarChat(message, sessionId: sessionId, history: history);
+        yield r.containsKey('error') ? {'type': 'error', ...r} : {'type': 'done', ...r};
+        return;
+      }
+      if (res.statusCode == 401) {
+        _state = ServerState.needsCode;
+        yield {'type': 'error', 'error': 'ต้องใส่รหัสเข้าใช้', 'kind': 'auth'};
+        return;
+      }
+      if (res.statusCode == 429) {
+        yield {'type': 'error', 'error': 'ถามถี่เกินไป กรุณารอสักครู่แล้วลองใหม่', 'kind': 'rate'};
+        return;
+      }
+      if (res.statusCode != 200) {
+        yield {'type': 'error', 'error': 'เซิร์ฟเวอร์ส่งสถานะ ${res.statusCode}', 'kind': 'server'};
+        return;
+      }
+
+      _state = ServerState.online;
+      // เซิร์ฟเวอร์ส่ง ping ทุก 10 วินาที — เงียบเกิน 90 วินาทีถือว่าการเชื่อมต่อค้าง
+      final lines = res.stream
+          .timeout(const Duration(seconds: 90))
+          .transform(utf8.decoder)
+          .transform(const LineSplitter());
+      var finished = false;
+      await for (final line in lines) {
+        if (line.trim().isEmpty) continue;
+        final ev = jsonDecode(line) as Map<String, dynamic>;
+        final type = ev['type'];
+        if (type == 'ping') continue;
+        if (type == 'error') {
+          finished = true;
+          yield {...ev, 'kind': 'server'};
+          break;
+        }
+        yield ev;
+        if (type == 'done') {
+          finished = true;
+          break;
+        }
+      }
+      if (!finished) {
+        yield {'type': 'error', 'error': 'การเชื่อมต่อขาดก่อนตอบจบ', 'kind': 'network'};
+      }
+    } on TimeoutException {
+      yield {'type': 'error', 'error': 'เซิร์ฟเวอร์เงียบนานเกินไป', 'kind': 'timeout'};
+    } catch (e) {
+      _state = ServerState.offline;
+      yield {'type': 'error', 'error': 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ($e)', 'kind': 'network'};
+    } finally {
+      client.close();
+    }
+  }
+
   /// ดึงรายการประวัติบทสนทนา
   Future<List<dynamic>> getSessions() async {
     final uri = Uri.parse('$_baseUrl/api/scholar/sessions');

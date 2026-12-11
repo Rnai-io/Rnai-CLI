@@ -9,8 +9,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>สืบค้นคลัง IS/วิทยานิพนธ์ & ผู้ช่วยสืบค้นบัณฑิตศึกษา มสธ.</title>
-  <link rel="icon" type="image/png" href="oet_logo_gold.png">
-  <link rel="apple-touch-icon" href="oet_logo_gold.png">
+  <link rel="icon" type="image/png" href="rnai_logo.png">
+  <link rel="apple-touch-icon" href="rnai_logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
@@ -638,40 +638,38 @@
     .btn-new-chat {
       width: 100%;
       padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px dashed var(--brand);
-      background: var(--bg);
-      color: var(--ink);
+      border-radius: 14px;
+      border: 0;
+      background: var(--brand);
+      color: var(--brand-on);
       font: inherit;
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       margin-bottom: 12px;
-      transition: all .15s ease;
+      box-shadow: var(--shadow-sm);
+      transition: opacity .15s ease, transform .12s ease;
     }
 
     .btn-new-chat:hover {
-      background: var(--brand-ink);
-      color: var(--bg);
-      border-style: solid;
+      opacity: .92;
     }
 
-    :root[data-theme="dark"] .btn-new-chat:hover,
-    :root:not([data-theme="light"]) .btn-new-chat:hover {
-      color: #10201f;
+    .btn-new-chat:active {
+      transform: scale(.98);
     }
 
     .sidebar-tabs {
       display: flex;
       gap: 4px;
-      padding: 3px;
+      padding: 4px;
       background: var(--bg);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 99px;
       margin-bottom: 14px;
     }
 
@@ -681,9 +679,9 @@
       border: 0;
       background: transparent;
       color: var(--sub);
-      border-radius: 6px;
+      border-radius: 99px;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       text-align: center;
       white-space: nowrap;
@@ -696,10 +694,10 @@
     }
 
     .tab-btn.active {
-      background: var(--panel);
-      color: var(--brand);
-      font-weight: 650;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      background: var(--stou-gold-500);
+      color: var(--on-gold);
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
     }
 
     .pane-header {
@@ -1020,21 +1018,39 @@
 <body>
 
   <nav>
-    <button class="btn-menu-mobile" onclick="toggleMobileDrawer()" aria-label="เปิดเมนูด้านข้าง" title="เปิดเมนูค้นคลังและประวัติ">☰</button>
-    <img src="oet_logo_gold.png" width="34" height="28" alt="สำนักเทคโนโลยีการศึกษา มสธ." style="object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35)); flex-shrink:0;">
-    <div class="brand">
-      สืบค้นคลัง IS/วิทยานิพนธ์ & ผู้ช่วยสืบค้นบัณฑิตศึกษา
-      <small>เทคโนโลยีและสื่อสารการศึกษา · สำนักบัณฑิตศึกษา มสธ.</small>
-    </div>
+    <button class="btn-menu-mobile" onclick="toggleMobileDrawer()" aria-label="เปิดเมนูด้านข้าง" title="เปิดเมนูค้นคลังและประวัติ">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a href="scholar.html" class="brand-wrap">
+      <img src="rnai_logo.png" width="38" height="38" alt="Scholar" class="brand-logo">
+      <div class="brand">
+        <span class="brand-title">Scholar</span>
+        <small class="brand-sub" data-th="ผู้ช่วยสืบค้น · บัณฑิต เทคโนโลยีและสื่อสารการศึกษา มสธ." data-en="Research Assistant · Graduate EdTech, STOU">ผู้ช่วยสืบค้น · บัณฑิต เทคโนโลยีและสื่อสารการศึกษา มสธ.</small>
+      </div>
+    </a>
     <div class="nav-seg" role="navigation" aria-label="เมนูหลัก">
-      <a href="scholar.html" class="nav-pill active">💬 ผู้ช่วยสืบค้น</a>
-      <a href="catalog" class="nav-pill" title="เปิดสารบัญงานวิจัยและดาวน์โหลด Excel">📚 ทำเนียบ 794 เรื่อง</a>
-      <a href="guide" id="guideBadge" class="nav-pill" title="เปิดดูคู่มือและระเบียบบัณฑิตศึกษา 13 หมวดหมู่ 61 เรื่อง">📖 คู่มือ 13 หมวดหมู่ (61 เรื่อง)</a>
+      <a href="scholar.html" class="nav-pill active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-th="ผู้ช่วย" data-en="Assistant">ผู้ช่วย</span>
+      </a>
+      <a href="catalog" class="nav-pill" title="เปิดทำเนียบงานวิจัยและดาวน์โหลด Excel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span data-th="ทำเนียบ 872" data-en="Catalog 872">ทำเนียบ 872</span>
+      </a>
+      <a href="guide" id="guideBadge" class="nav-pill" title="เปิดดูคู่มือและหลักสูตร 14 หมวดหมู่ 83 เรื่อง">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span data-th="คู่มือ 83" data-en="Guide 83">คู่มือ 83</span>
+      </a>
     </div>
-    <div class="grow"></div>
-    <span class="badge ok" id="archiveBadge">คลัง 794 ระเบียน (พ.ศ. 2555–2569)</span>
-    <span class="badge" id="modelBadge"></span>
-    <button onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">🌙</button>
+    <div class="header-actions">
+      <button type="button" class="status-pill" id="stouStatusPill" title="สถานะการเชื่อมต่อและบัญชีนักศึกษา">
+        <span class="status-dot"></span>
+        <span id="statusPillText" data-th="ออนไลน์" data-en="Online">ออนไลน์</span>
+      </button>
+      <span class="badge ok" id="archiveBadge" style="display:none;">คลัง 872 ระเบียน</span>
+      <span class="badge" id="modelBadge" style="display:none;"></span>
+      <button type="button" id="stouGearBtn" class="stou-settings-btn" title="ตั้งค่า UX/UI และบัญชี" aria-label="ตั้งค่า"></button>
+    </div>
   </nav>
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleMobileDrawer(false)"></div>
 
@@ -1160,16 +1176,16 @@
         <div class="field">
           <label for="progScope">แขนงวิชา / สาขาวิชา</label>
           <select id="progScope">
-            <option value="เทคโนโลยีและสื่อสารการศึกษา">แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา (794 รายการ)</option>
+            <option value="เทคโนโลยีและสื่อสารการศึกษา">แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา (872 รายการ)</option>
           </select>
         </div>
         <div class="field row2">
           <div>
             <label for="wType">ประเภทงาน</label>
             <select id="wType">
-              <option value="both">ทั้งหมด (794 รายการ)</option>
-              <option value="institutional">งานวิจัยสถาบัน/โครงการวิจัยของคณาจารย์ (442 เรื่อง)</option>
-              <option value="is">การศึกษาค้นคว้าอิสระ แผน ข (39 เรื่อง)</option>
+              <option value="both">ทั้งหมด (872 รายการ)</option>
+              <option value="institutional">งานวิจัยสถาบัน/คณาจารย์ (442 เรื่อง)</option>
+              <option value="is">การศึกษาค้นคว้าอิสระ แผน ข (428 เรื่อง)</option>
               <option value="thesis">วิทยานิพนธ์ แผน ก (1 เรื่อง)</option>
               <option value="dissertation">ดุษฎีนิพนธ์</option>
             </select>
@@ -1217,28 +1233,60 @@
     <div id="main">
       <div id="thread">
         <div class="wrap-narrow" id="threadInner">
-          <div id="empty">
-            <p>ผู้ช่วยจะค้นคลัง IS/วิทยานิพนธ์ (STOUIR) บทคัดย่อ และค้นคู่มือระเบียบสำนักบัณฑิตศึกษา (OGS) <br>
-              ขั้นตอนการทำวิทยานิพนธ์ และโครงสร้างหลักสูตร</p>
-            <div class="chips">
-              <button class="chip" onclick="quickAsk('มีงานวิจัยเรื่องสื่อการสอนอิเล็กทรอนิกส์ในคลังบ้างไหม')">🔍
-                ค้นหัวข้อวิจัย</button>
-              <button class="chip"
-                onclick="quickAsk('ขั้นตอนการทำวิทยานิพนธ์และการศึกษาค้นคว้าอิสระ และการลงทะเบียนสัมมนาเข้มของ มสธ. มีลำดับขั้นตอนอย่างไร')">🎓
-                ขั้นตอนทำวิทยานิพนธ์/IS</button>
-              <button class="chip"
-                onclick="quickAsk('โครงสร้างหลักสูตรปริญญาโท แผน ก (ทำวิทยานิพนธ์) กับ แผน ข (การศึกษาค้นคว้าอิสระ IS) ของ มสธ. มีความแตกต่างกันอย่างไร')">📚
-                ป.โท แผน ก (วิทยานิพนธ์) vs แผน ข (IS)</button>
+          <div id="empty" style="padding: 12px 0;">
+            <div class="hero-card">
+              <h2 data-th="ผู้ช่วยสืบค้นบัณฑิตศึกษา มสธ." data-en="STOU Graduate Research Assistant">ผู้ช่วยสืบค้นบัณฑิตศึกษา มสธ.</h2>
+              <p data-th="ค้นคลัง IS/วิทยานิพนธ์ แขนงเทคโนโลยีและสื่อสารการศึกษา 872 เรื่อง และคู่มือ & หลักสูตร 14 หมวด (83 เรื่อง)" data-en="Search 872 EdTech IS/Thesis records and 83 official STOU graduate guides & curriculum docs.">ค้นคลัง IS/วิทยานิพนธ์ แขนงเทคโนโลยีและสื่อสารการศึกษา 872 เรื่อง และคู่มือ &amp; หลักสูตร 14 หมวด (83 เรื่อง)</p>
+            </div>
+            <div class="suggest-heading" data-th="เริ่มจากคำถามยอดนิยม" data-en="Popular Questions">เริ่มจากคำถามยอดนิยม</div>
+            <div class="suggest-grid">
+              <button type="button" class="suggest-tile" onclick="quickAsk('ขอโครงสร้างหลักสูตร ศึกษาศาสตรมหาบัณฑิต แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา ทั้งแผน ก และ แผน ข พร้อมรายชื่อชุดวิชาและหน่วยกิต')">
+                <span class="suggest-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                </span>
+                <span class="suggest-lbl" data-th="หลักสูตร ศษ.ม. เทคโนโลยีฯ" data-en="M.Ed. EdTech Curriculum">หลักสูตร ศษ.ม. เทคโนโลยีฯ</span>
+              </button>
+              <button type="button" class="suggest-tile" onclick="quickAsk('ขอตารางรายชื่อผลงานวิจัยของอาจารย์ที่ปรึกษา ศันสนีย์ สังสรรค์อนันต์ ทั้งหมด')">
+                <span class="suggest-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="4"/><path d="M10.3 15H7a4 4 0 0 0-4 4v2"/><circle cx="17" cy="17" r="3"/><path d="m21 21-1.9-1.9"/></svg>
+                </span>
+                <span class="suggest-lbl" data-th="งานวิจัยของ ดร.ศันสนีย์" data-en="Dr. Sansanee's Research">งานวิจัยของ ดร.ศันสนีย์</span>
+              </button>
+              <button type="button" class="suggest-tile" onclick="quickAsk('รายละเอียดชุดวิชา 27702 และตารางเปิดสอนภาคต้น-ภาคปลายของหลักสูตร ศษ.ม. เทคโนโลยีและสื่อสารการศึกษา')">
+                <span class="suggest-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </span>
+                <span class="suggest-lbl" data-th="ชุดวิชา 27702 & ตารางเปิดสอน" data-en="Course 27702 & Schedule">ชุดวิชา 27702 &amp; ตารางเปิดสอน</span>
+              </button>
+              <button type="button" class="suggest-tile" onclick="quickAsk('ขั้นตอนการทำวิทยานิพนธ์และการศึกษาค้นคว้าอิสระของ มสธ. มีลำดับขั้นตอนอย่างไร')">
+                <span class="suggest-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                </span>
+                <span class="suggest-lbl" data-th="ขั้นตอนทำวิทยานิพนธ์/IS" data-en="Thesis / IS Steps">ขั้นตอนทำวิทยานิพนธ์/IS</span>
+              </button>
+            </div>
+            <div class="hero-verified">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span data-th="ตอบจากคลังที่เชื่อมไว้เท่านั้น ถ้าไม่พบจะแจ้งว่าไม่พบ ไม่แต่งระเบียนขึ้นมา" data-en="Answers strictly from verified STOU archives and official guides.">ตอบจากคลังที่เชื่อมไว้เท่านั้น ถ้าไม่พบจะแจ้งว่าไม่พบ ไม่แต่งระเบียนขึ้นมา</span>
             </div>
           </div>
         </div>
       </div>
+      <div id="quickStrip" class="quick-strip" aria-label="คำถามลัด">
+        <button type="button" class="quick-pill new-chat" onclick="startNewChat()">＋ <span data-th="สนทนาใหม่" data-en="New Chat">สนทนาใหม่</span></button>
+        <button type="button" class="quick-pill" onclick="quickAsk('ขอโครงสร้างหลักสูตร ศึกษาศาสตรมหาบัณฑิต แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา ทั้งแผน ก และ แผน ข พร้อมรายชื่อชุดวิชาและหน่วยกิต')">🏛️ หลักสูตร ศษ.ม. เทคโนโลยีฯ</button>
+        <button type="button" class="quick-pill" onclick="quickAsk('ขอตารางรายชื่อผลงานวิจัยของอาจารย์ที่ปรึกษา ศันสนีย์ สังสรรค์อนันต์ ทั้งหมด')">👩‍🏫 งานวิจัย ดร.ศันสนีย์</button>
+        <button type="button" class="quick-pill" onclick="quickAsk('รายละเอียดชุดวิชา 27702 และตารางเปิดสอนภาคต้น-ภาคปลายของหลักสูตร ศษ.ม. เทคโนโลยีและสื่อสารการศึกษา')">📘 ชุดวิชา 27702</button>
+        <button type="button" class="quick-pill" onclick="quickAsk('ขั้นตอนการทำวิทยานิพนธ์และการศึกษาค้นคว้าอิสระของ มสธ. มีลำดับขั้นตอนอย่างไร')">🗺️ ขั้นตอนวิทยานิพนธ์/IS</button>
+      </div>
       <div id="composer">
         <div id="box">
-          <textarea id="input" rows="1" placeholder="พิมพ์คำถามเกี่ยวกับงานวิจัยที่ต้องการค้น…"></textarea>
-          <button id="send" onclick="sendMsg()">ส่ง</button>
+          <textarea id="input" rows="1" placeholder="ถามเรื่องงานวิจัย หลักสูตร หรือระเบียบ…" data-ph-th="ถามเรื่องงานวิจัย หลักสูตร หรือระเบียบ…" data-ph-en="Ask about research, curriculum, or rules…"></textarea>
+          <button id="send" onclick="sendMsg()" title="ส่งคำถาม" aria-label="ส่งคำถาม">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
         </div>
-        <div id="hint">ผู้ช่วยค้นได้เฉพาะจากคลังที่เชื่อมไว้ ถ้าไม่พบจะบอกว่าไม่พบ ไม่แต่งระเบียนขึ้นมา</div>
+        <div id="hint" data-th="ผู้ช่วยค้นได้เฉพาะจากคลังที่เชื่อมไว้ (872 วิจัย · 83 คู่มือและหลักสูตร มสธ.)" data-en="Powered by verified STOU archives (872 research records · 83 official guides)">ผู้ช่วยค้นได้เฉพาะจากคลังที่เชื่อมไว้ (872 วิจัย · 83 คู่มือและหลักสูตร มสธ.)</div>
       </div>
     </div>
   </div>

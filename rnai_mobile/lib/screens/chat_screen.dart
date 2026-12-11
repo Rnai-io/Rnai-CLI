@@ -32,6 +32,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   final List<Map<String, dynamic>> _messages = [];
   bool _isBusy = false;
+  static const _defaultStatus = 'กำลังส่งคำถาม…';
+  String _status = _defaultStatus;
 
   static const _suggestions = [
     _Suggestion(Icons.person_search_outlined, 'งานวิจัยของ ดร.ศันสนีย์',
@@ -58,6 +60,8 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
+  bool get _isStreaming => _messages.isNotEmpty && _messages.last['streaming'] == true;
+
   Future<void> _sendMessage([String? textToSend]) async {
     final text = (textToSend ?? _msgCtrl.text).trim();
     if (text.isEmpty || _isBusy) return;
@@ -74,14 +78,58 @@ class _ChatScreenState extends State<ChatScreen> {
         .map((m) => {'role': m['role'] as String, 'content': m['content'] as String})
         .toList();
 
-    final resp = await widget.apiService.sendScholarChat(
-      text,
-      history: history.length > 8 ? history.sublist(history.length - 8) : history,
-    );
+    final hist = history.length > 8 ? history.sublist(history.length - 8) : history;
+    Map<String, dynamic>? live; // บับเบิลคำตอบที่กำลัง stream อยู่
+    Map<String, dynamic> resp = {'error': 'ไม่มีคำตอบ', 'kind': 'server'};
+
+    await for (final ev in widget.apiService.streamScholarChat(text, history: hist)) {
+      if (!mounted) return;
+      final type = ev['type'];
+      if (type == 'status' && live == null) {
+        setState(() => _status = ev['text'] as String? ?? _status);
+      } else if (type == 'delta') {
+        setState(() {
+          if (live == null) {
+            live = {'role': 'assistant', 'content': '', 'streaming': true};
+            _messages.add(live!);
+          }
+          live!['content'] = (live!['content'] as String) + (ev['text'] as String? ?? '');
+        });
+        _scrollToBottom();
+      } else if (type == 'reset') {
+        setState(() {
+          if (live != null) _messages.remove(live);
+          live = null;
+        });
+      } else if (type == 'done') {
+        resp = ev;
+      } else if (type == 'error') {
+        resp = ev;
+      }
+    }
 
     if (!mounted) return;
     setState(() {
       _isBusy = false;
+      _status = _defaultStatus;
+      if (live != null) {
+        if (resp.containsKey('reply')) {
+          // แทนด้วยข้อความสุดท้ายที่เซิร์ฟเวอร์กรองแล้ว
+          live!['content'] = resp['reply'] ?? live!['content'];
+          live!.remove('streaming');
+          return;
+        }
+        // การเชื่อมต่อขาดกลางคำตอบ — เก็บส่วนที่ได้ไว้ แล้วบอกผู้ใช้
+        _messages.remove(live);
+        final partial = live!['content'] as String;
+        if (partial.trim().isNotEmpty) {
+          _messages.add({
+            'role': 'assistant',
+            'content': '$partial\n\n_(การเชื่อมต่อขาดก่อนตอบจบ — ส่งคำถามใหม่ได้)_',
+          });
+          return;
+        }
+      }
       final kind = resp['kind'];
       if (kind == 'auth') {
         _messages.add({
@@ -100,6 +148,15 @@ class _ChatScreenState extends State<ChatScreen> {
         });
       } else if (kind == 'rate') {
         _messages.add({'role': 'assistant', 'content': '⏳ ${resp['error']}', 'offline': true});
+      } else if (resp['kind'] == 'server') {
+        // เซิร์ฟเวอร์ยังออนไลน์ แต่ตอบผิดพลาด — บอกตรง ๆ ไม่ใช่ "เชื่อมต่อไม่ได้"
+        _messages.add({
+          'role': 'assistant',
+          'content': '**เซิร์ฟเวอร์ตอบผิดพลาด** — ${resp['error'] ?? ''}'
+              '${resp['detail'] != null ? '\n\n`${resp['detail']}`' : ''}\n\n'
+              'ระหว่างนี้ผลจากคลังในเครื่อง:\n\n${_offlineAnswer(text, header: false)}',
+          'offline': true,
+        });
       } else if (resp.containsKey('error')) {
         _messages.add({'role': 'assistant', 'content': _offlineAnswer(text), 'offline': true});
       } else {
@@ -245,7 +302,7 @@ class _ChatScreenState extends State<ChatScreen> {
               : ListView.builder(
                   controller: _scrollCtrl,
                   padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
-                  itemCount: _messages.length + (_isBusy ? 1 : 0),
+                  itemCount: _messages.length + (_isBusy && !_isStreaming ? 1 : 0),
                   itemBuilder: (ctx, i) {
                     if (i == _messages.length) return _typing(cs);
                     return _bubble(theme, _messages[i]);
@@ -345,6 +402,10 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  /// กัน iOS CoreText สลับไปใช้ฟอนต์ AppleColorEmoji กลางข้อความไทย (แก้ไว้ใน 74425e3 แล้วหายไปตอนเขียนหน้านี้ใหม่)
+  static final _emoji = RegExp(r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]\s?', unicode: true);
+  String _cleanMarkdownContent(String text) => text.isEmpty ? text : text.replaceAll(_emoji, '');
+
   Widget _bubble(ThemeData theme, Map<String, dynamic> m) {
     final cs = theme.colorScheme;
     final isUser = m['role'] == 'user';
@@ -375,7 +436,8 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     }
 
-    final body = TextStyle(fontSize: 15, height: 1.7, color: cs.onSurface);
+    final body = TextStyle(
+        fontSize: 15, height: 1.7, color: cs.onSurface, fontFamilyFallback: AppTheme.thaiFontFallbacks);
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
@@ -410,13 +472,17 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(height: 6),
             MarkdownBody(
-              data: m['content'] ?? '',
+              data: _cleanMarkdownContent(m['content'] ?? ''),
               selectable: true,
               styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
                 p: body,
                 listBullet: body,
+                // เลขข้อสองหลัก ("18.") ต้องมีที่พอ — ค่าเดิม 24 ทำให้เลขถูกตัดขึ้นบรรทัดใหม่
+                listIndent: 36,
                 strong: body.copyWith(fontWeight: FontWeight.w700),
-                h3: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: cs.primary, height: 1.6),
+                h1: body.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: cs.primary),
+                h2: body.copyWith(fontSize: 17, fontWeight: FontWeight.w800, color: cs.primary),
+                h3: body.copyWith(fontSize: 16, fontWeight: FontWeight.w800, color: cs.primary, height: 1.6),
                 a: TextStyle(color: cs.primary, fontWeight: FontWeight.w700, decoration: TextDecoration.underline),
                 tableBody: TextStyle(fontSize: 13, color: cs.onSurface),
                 tableHead: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: cs.primary),
@@ -441,7 +507,7 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2.2, color: cs.primary)),
           const SizedBox(width: 10),
-          Text('กำลังค้นข้อมูลและเรียบเรียงคำตอบ…', style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
+          Text(_status, style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant)),
         ],
       ),
     );

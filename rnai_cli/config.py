@@ -21,10 +21,10 @@ DEFAULTS = {
     # Providers ภายนอก (ใส่ key ด้วย: rnai config set GEMINI_API_KEY xxx)
     "GEMINI_API_KEY": "",
     "GEMINI_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai",
-    "GEMINI_MODEL": "gemini-2.5-flash",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
     "GROQ_API_KEY": "",
     "GROQ_BASE_URL": "https://api.groq.com/openai/v1",
-    "GROQ_MODEL": "qwen/qwen3.6-27b",
+    "GROQ_MODEL": "openai/gpt-oss-120b",
     "OPENROUTER_API_KEY": "",
     "OPENROUTER_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENROUTER_MODEL": "openrouter/auto",

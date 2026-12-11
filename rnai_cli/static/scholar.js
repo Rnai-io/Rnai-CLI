@@ -16,53 +16,58 @@ function headers() {
   return { 'Content-Type': 'application/json', 'X-Session-ID': currentSessionId };
 }
 
-// ── ธีม ────────────────────────────────────────────────────────────────────
+// ── ธีม (จัดการผ่าน stou-ui.js เป็นแหล่งเดียว) ────────────────────────────
 function effectiveTheme() {
   const set = document.documentElement.getAttribute('data-theme');
   if (set) return set;
-  // ยังไม่เคยเลือกเอง ให้ดูค่าของเครื่อง
   return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
     ? 'dark' : 'light';
 }
 
-function toggleTheme() {
-  const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  try { localStorage.setItem('scholarTheme', next); } catch (e) { /* โหมดส่วนตัว */ }
-}
-(function initTheme() {
-  let saved = null;
-  try { saved = localStorage.getItem('scholarTheme'); } catch (e) { /* ไม่เป็นไร */ }
-  if (saved) document.documentElement.setAttribute('data-theme', saved);
-})();
-
 // ── สถานะคลัง ──────────────────────────────────────────────────────────────
 async function loadStatus() {
+  const pill = $('stouStatusPill');
+  const pillTxt = $('statusPillText');
   try {
     const r = await fetch('api/scholar/status', { headers: headers() });
     const d = await r.json();
     const b = $('archiveBadge');
-    if (d.archive_ready) {
+    if (d.archive_ready && b) {
       const archSize = typeof d.archive_size === 'number' ? d.archive_size.toLocaleString() : d.archive_size;
       b.textContent = `คลัง ${archSize} ระเบียน (พ.ศ. 2555–2569)`;
       b.className = 'badge ok';
-    } else {
-      b.textContent = 'คลังว่าง — ยังค้นไม่ได้';
-      b.className = 'badge warn';
     }
-    $('modelBadge').textContent = d.model || '';
+    if ($('modelBadge')) $('modelBadge').textContent = d.model || '';
+    if (pill && pillTxt) {
+      const tr = window.scholarTr || ((th) => th);
+      if (d.auth_required && !d.authorized) {
+        pill.className = 'status-pill warn';
+        pillTxt.textContent = tr('ใส่รหัส', 'Sign in');
+      } else {
+        pill.className = 'status-pill';
+        pillTxt.textContent = tr('ออนไลน์', 'Online');
+        pill.title = `${d.model || 'Scholar'} · ${d.archive_size || 872} วิจัย · ${d.guide_docs_count || 83} คู่มือ`;
+      }
+    }
     if (d.guide_ready) {
       const gb = $('guideBadge');
       if (gb) {
-        const catCount = d.guide_categories_count || 13;
-        gb.textContent = `📖 คู่มือ ${catCount} หมวดหมู่ (${d.guide_docs_count} เรื่อง)`;
+        const sp = gb.querySelector('span');
+        if (sp) {
+          sp.dataset.th = `คู่มือ ${d.guide_docs_count}`;
+          sp.dataset.en = `Guide ${d.guide_docs_count}`;
+          sp.textContent = (window.scholarLang && window.scholarLang() === 'en')
+            ? sp.dataset.en : sp.dataset.th;
+        }
         gb.href = 'guide';
       }
     }
     renderShortlist(null, d.shortlist_count);
   } catch (e) {
-    $('archiveBadge').textContent = 'ติดต่อเซิร์ฟเวอร์ไม่ได้';
-    $('archiveBadge').className = 'badge warn';
+    if (pill && pillTxt) {
+      pill.className = 'status-pill offline';
+      pillTxt.textContent = (window.scholarTr || ((th) => th))('ออฟไลน์', 'Offline');
+    }
   }
 }
 
@@ -87,23 +92,47 @@ function switchSidebarTab(tabName) {
 }
 
 // ── สนทนาใหม่ ─────────────────────────────────────────────────────────────
+function renderWelcomeHtml() {
+  const tr = window.scholarTr || ((th) => th);
+  return `
+    <div id="empty" style="padding: 12px 0;">
+      <div class="hero-card">
+        <h2>${tr('ผู้ช่วยสืบค้นบัณฑิตศึกษา มสธ.', 'STOU Graduate Research Assistant')}</h2>
+        <p>${tr('ค้นคลัง IS/วิทยานิพนธ์ แขนงเทคโนโลยีและสื่อสารการศึกษา 872 เรื่อง และคู่มือ &amp; หลักสูตร 14 หมวด (83 เรื่อง)', 'Search 872 EdTech IS/Thesis records and 83 official STOU graduate guides &amp; curriculum docs.')}</p>
+      </div>
+      <div class="suggest-heading">${tr('เริ่มจากคำถามยอดนิยม', 'Popular Questions')}</div>
+      <div class="suggest-grid">
+        <button type="button" class="suggest-tile" onclick="quickAsk('ขอโครงสร้างหลักสูตร ศึกษาศาสตรมหาบัณฑิต แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา ทั้งแผน ก และ แผน ข พร้อมรายชื่อชุดวิชาและหน่วยกิต')">
+          <span class="suggest-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>
+          <span class="suggest-lbl">${tr('หลักสูตร ศษ.ม. เทคโนโลยีฯ', 'M.Ed. EdTech Curriculum')}</span>
+        </button>
+        <button type="button" class="suggest-tile" onclick="quickAsk('ขอตารางรายชื่อผลงานวิจัยของอาจารย์ที่ปรึกษา ศันสนีย์ สังสรรค์อนันต์ ทั้งหมด')">
+          <span class="suggest-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="4"/><path d="M10.3 15H7a4 4 0 0 0-4 4v2"/><circle cx="17" cy="17" r="3"/><path d="m21 21-1.9-1.9"/></svg></span>
+          <span class="suggest-lbl">${tr('งานวิจัยของ ดร.ศันสนีย์', "Dr. Sansanee's Research")}</span>
+        </button>
+        <button type="button" class="suggest-tile" onclick="quickAsk('รายละเอียดชุดวิชา 27702 และตารางเปิดสอนภาคต้น-ภาคปลายของหลักสูตร ศษ.ม. เทคโนโลยีและสื่อสารการศึกษา')">
+          <span class="suggest-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+          <span class="suggest-lbl">${tr('ชุดวิชา 27702 &amp; ตารางเปิดสอน', 'Course 27702 &amp; Schedule')}</span>
+        </button>
+        <button type="button" class="suggest-tile" onclick="quickAsk('ขั้นตอนการทำวิทยานิพนธ์และการศึกษาค้นคว้าอิสระของ มสธ. มีลำดับขั้นตอนอย่างไร')">
+          <span class="suggest-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
+          <span class="suggest-lbl">${tr('ขั้นตอนทำวิทยานิพนธ์/IS', 'Thesis / IS Steps')}</span>
+        </button>
+      </div>
+      <div class="hero-verified">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>${tr('ตอบจากคลังที่เชื่อมไว้เท่านั้น ถ้าไม่พบจะแจ้งว่าไม่พบ ไม่แต่งระเบียนขึ้นมา', 'Answers strictly from verified STOU archives and official guides.')}</span>
+      </div>
+    </div>`;
+}
+
 function startNewChat() {
   currentSessionId = 'sch-' + Math.random().toString(36).slice(2, 10);
   history = [];
   const threadInner = $('threadInner');
-  if (threadInner) {
-    threadInner.innerHTML = `
-      <div id="empty">
-        <p>ผู้ช่วยจะค้นคลัง IS/วิทยานิพนธ์ (STOUIR) สรุปบทคัดย่อ และค้นคู่มือระเบียบสำนักบัณฑิตศึกษา (OGS) ให้<br>
-           พร้อมชี้แจงเกณฑ์ภาษาอังกฤษ ขั้นตอนการทำวิทยานิพนธ์ และโครงสร้างหลักสูตรอย่างถูกต้อง</p>
-        <div class="chips">
-          <button class="chip" onclick="quickAsk('มีงานวิจัยเรื่องสื่อการสอนอิเล็กทรอนิกส์ในคลังบ้างไหม')">🔍 ค้นหัวข้อวิจัย</button>
-          <button class="chip" onclick="quickAsk('เกณฑ์มาตรฐานความรู้ภาษาอังกฤษสำหรับปริญญาโทและปริญญาเอกของ มสธ. ต้องใช้คะแนนเท่าไหร่ และมีข้อกำหนดอย่างไร')">📜 เกณฑ์ภาษาอังกฤษ ป.โท/เอก</button>
-          <button class="chip" onclick="quickAsk('ขั้นตอนการทำวิทยานิพนธ์และการศึกษาค้นคว้าอิสระ และการลงทะเบียนสัมมนาเข้มของ มสธ. มีลำดับขั้นตอนอย่างไร')">🎓 ขั้นตอนทำวิทยานิพนธ์/IS</button>
-          <button class="chip" onclick="quickAsk('โครงสร้างหลักสูตรปริญญาโท แผน ก (ทำวิทยานิพนธ์) กับ แผน ข (การศึกษาค้นคว้าอิสระ IS) ของ มสธ. มีความแตกต่างกันอย่างไร')">📚 ป.โท แผน ก (วิทยานิพนธ์) vs แผน ข (IS)</button>
-        </div>
-      </div>`;
-  }
+  if (threadInner) threadInner.innerHTML = renderWelcomeHtml();
+  const qs = $('quickStrip');
+  if (qs) qs.classList.remove('show');
   const inputEl = $('input');
   if (inputEl) {
     inputEl.value = '';
@@ -399,7 +428,7 @@ function renderResultsTable(items) {
   let html = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
       <button class="btn-xs" onclick="sendTableToChat()" style="background:var(--accent-tint); color:var(--brand); border:1px solid var(--accent); font-weight:600;" title="ส่งผลการค้นหานี้ไปแสดงเป็นตารางในหน้าต่างสนทนา">📋 ส่งตารางเข้าแชท</button>
-      <a href="catalog?q=${queryStr}" target="_blank" class="link-handle" style="font-size:11px;">เปิดในทำเนียบ (794 รายการ) ↗</a>
+      <a href="catalog?q=${queryStr}" target="_blank" class="link-handle" style="font-size:11px;">เปิดในทำเนียบ (872 รายการ) ↗</a>
     </div>
     <div class="table-wrap">
       <table class="scholar-table">
@@ -601,31 +630,65 @@ function renderMarkdown(md) {
 }
 
 // ── บทสนทนา ────────────────────────────────────────────────────────────────
+const _msgRawStore = [];
+function copyBotMsg(idx) {
+  const raw = _msgRawStore[idx] || '';
+  if (!raw) return;
+  const done = () => {
+    if (window.scholarToast) window.scholarToast(window.scholarTr ? window.scholarTr('คัดลอกคำตอบแล้ว', 'Copied to clipboard') : 'คัดลอกคำตอบแล้ว');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(raw).then(done).catch(() => {});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = raw;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (_) {}
+    ta.remove();
+  }
+}
+
 function addMsg(role, text, trace) {
   const empty = $('empty');
   if (empty) empty.remove();
+  const qs = $('quickStrip');
+  if (qs) qs.classList.add('show');
 
   const div = document.createElement('div');
   div.className = 'msg ' + (role === 'user' ? 'me' : 'bot');
-  let html = `<div class="who">${role === 'user' ? 'คุณ' : 'ผู้ช่วยสืบค้น'}</div>`
-    + `<div class="bubble">${role === 'user' ? esc(text) : renderMarkdown(text)}</div>`;
 
-  if (trace && trace.length) {
-    const denied = trace.filter((t) => t.denied).length;
-    html += `<details class="trace"${denied ? ' open' : ''}>`
-      + `<summary>เรียกเครื่องมือ ${trace.length} ครั้ง`
-      + (denied ? ` · <span class="tr-denied">ถูกปฏิเสธ ${denied}</span>` : '')
-      + `</summary>`;
-    for (const t of trace) {
-      html += `<div class="tr-item"><span class="tr-name">${esc(t.tool)}</span> — `
-        + (t.denied
-          ? `<span class="tr-denied">${esc(t.reason)}</span>`
-          : `<span class="tr-ok">${esc(t.result_summary)}</span>`)
-        + `</div>`;
+  if (role === 'user') {
+    div.innerHTML = `<div class="bubble">${esc(text)}</div>`;
+  } else {
+    const idx = _msgRawStore.push(text || '') - 1;
+    const tr = window.scholarTr || ((th) => th);
+    let html = `<div class="bubble">`
+      + `<div class="bot-head">`
+      + `<span class="bot-who"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.3L20 10.5l-5.9 2.2L12 19l-2.1-6.3L4 10.5l5.9-2.2z"/></svg>${tr('ผู้ช่วยสืบค้น', 'Assistant')}</span>`
+      + `<button type="button" class="btn-copy-msg" onclick="copyBotMsg(${idx})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>${tr('คัดลอก', 'Copy')}</button>`
+      + `</div>`
+      + `<div class="bot-body">${renderMarkdown(text)}</div>`;
+
+    if (trace && trace.length) {
+      const denied = trace.filter((t) => t.denied).length;
+      html += `<details class="trace"${denied ? ' open' : ''}>`
+        + `<summary>เรียกเครื่องมือ ${trace.length} ครั้ง`
+        + (denied ? ` · <span class="tr-denied">ถูกปฏิเสธ ${denied}</span>` : '')
+        + `</summary>`;
+      for (const t of trace) {
+        html += `<div class="tr-item"><span class="tr-name">${esc(t.tool)}</span> — `
+          + (t.denied
+            ? `<span class="tr-denied">${esc(t.reason)}</span>`
+            : `<span class="tr-ok">${esc(t.result_summary)}</span>`)
+          + `</div>`;
+      }
+      html += `</details>`;
     }
-    html += `</details>`;
+    html += `</div>`;
+    div.innerHTML = html;
   }
-  div.innerHTML = html;
+
   $('threadInner').appendChild(div);
   $('thread').scrollTop = $('thread').scrollHeight;
 }
@@ -645,7 +708,7 @@ async function sendMsg() {
 
   const pending = document.createElement('div');
   pending.className = 'msg bot';
-  pending.innerHTML = '<div class="who">ผู้ช่วยสืบค้น</div><div class="bubble muted">กำลังค้นข้อมูลและเรียบเรียงคำตอบ…</div>';
+  pending.innerHTML = '<div class="typing-row"><span class="stou-spinner"></span><span>กำลังค้นข้อมูลและเรียบเรียงคำตอบ…</span></div>';
   $('threadInner').appendChild(pending);
   $('thread').scrollTop = $('thread').scrollHeight;
 

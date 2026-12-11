@@ -51,7 +51,16 @@ say "5/5 รหัสเข้าใช้ + systemd service"
 ENV_FILE="$APP_DIR/.env"
 if [ ! -f "$ENV_FILE" ]; then
   CODE="stou-$(python3 -c 'import secrets;print(secrets.token_hex(3))')"
-  printf 'RNAI_ACCESS_CODE=%s\nRNAI_CHAT_PER_MIN=8\n' "$CODE" > "$ENV_FILE"
+  cat > "$ENV_FILE" <<ENVEOF
+RNAI_ACCESS_CODE=$CODE
+RNAI_CHAT_PER_MIN=8
+# โหมด Hybrid 3 ชั้น: Gemini ตัวหลัก → Groq สำรอง Cloud → Ollama สำรองออฟไลน์
+RNAI_PROVIDER=auto
+# GEMINI_API_KEY=ใส่คีย์จาก-Google-AI-Studio-ที่นี่
+# GEMINI_MODEL=gemini-3.5-flash-lite
+# GROQ_API_KEY=ใส่คีย์จาก-Groq-Console-ที่นี่
+# GROQ_MODEL=openai/gpt-oss-120b
+ENVEOF
   chmod 600 "$ENV_FILE"
   echo "   สร้างรหัสเข้าใช้ใหม่แล้ว (แก้ได้ที่ $ENV_FILE)"
 fi

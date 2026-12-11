@@ -3,158 +3,251 @@
 <head>
   <script>/* ฐาน URL: ใช้ได้ทั้งที่ราก "/" และใต้ "/scholar/" (Tailscale Funnel) */(function(){var p=location.pathname.replace(/\/(scholar\.html|catalog(\.html)?|guide(\.html)?|index\.html)?$/,'');document.write('<base href="'+p+'/">');})();</script>
   <script src="stou-auth.js"></script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ทำเนียบและสารบัญงานวิจัย แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 (794 รายการ)</title>
-<link rel="icon" type="image/png" href="oet_logo_gold.png">
-<link rel="apple-touch-icon" href="oet_logo_gold.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #f6f8f7; --panel: #ffffff; --ink: #161b1a; --sub: #5a6562;
-  --line: #dfe5e2; --brand: #0b3945; --brand-ink: #0b3945; --gold: #b8860b;
-  --accent: #c2674a; --accent-tint: #f9efea; --ok: #1f6e4a; --radius: 12px;
-  --shadow-sm: 0 1px 3px rgba(11,57,69,0.06);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #111514; --panel: #1a201e; --ink: #eef2f0; --sub: #9ca8a4;
-    --line: #2b3330; --brand: #7fb8c4; --brand-ink: #a9d3dc; --gold: #e6c25a;
-    --accent: #e08f6f; --accent-tint: #2b211d; --ok: #6fcf97;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.25);
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #111514; --panel: #1a201e; --ink: #eef2f0; --sub: #9ca8a4;
-  --line: #2b3330; --brand: #7fb8c4; --brand-ink: #a9d3dc; --gold: #e6c25a;
-  --accent: #e08f6f; --accent-tint: #2b211d; --ok: #6fcf97;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.25);
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--ink);
-  font: 14.5px/1.7 "Noto Sans Thai", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  margin: 0; padding: 0; -webkit-font-smoothing: antialiased;
-}
-header {
-  background: var(--panel); border-bottom: 1px solid var(--line);
-  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-  position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow-sm);
-}
-.nav-seg {
-  display: inline-flex; align-items: center; gap: 4px; background: var(--bg);
-  border: 1px solid var(--line); padding: 3px; border-radius: 10px;
-}
-.nav-pill {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
-  border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--sub);
-  text-decoration: none; transition: all .15s ease; white-space: nowrap;
-}
-.nav-pill:hover { color: var(--ink); background: var(--panel); }
-.nav-pill.active { background: var(--brand); color: #fff; box-shadow: var(--shadow-sm); }
-:root[data-theme="dark"] .nav-pill.active, :root:not([data-theme="light"]) .nav-pill.active { color: #0e1719; }
-@media (max-width: 640px) {
-  header { padding: 10px 14px; }
-  .nav-seg { width: 100%; justify-content: space-between; overflow-x: auto; }
-  .nav-pill { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12px; }
-}
-.brand h1 { margin: 0; font-size: 18px; font-weight: 650; }
-.brand p { margin: 2px 0 0; font-size: 12px; color: var(--sub); }
-.header-actions { display: flex; gap: 10px; align-items: center; }
-.btn {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius);
-  font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--line);
-  background: var(--panel); color: var(--ink); transition: all .15s ease;
-}
-.btn:hover { border-color: var(--brand); color: var(--brand); }
-.btn-primary { background: var(--brand-ink); color: var(--bg); border: 0; }
-:root[data-theme="dark"] .btn-primary, :root:not([data-theme="light"]) .btn-primary { color: #10201f; }
-.btn-primary:hover { opacity: .9; }
-
-.container { max-width: 1400px; margin: 0 auto; padding: 20px 24px; }
-
-/* ── กล่องสรุปภาพรวม ──────────────────────────────────── */
-.stats-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px; margin-bottom: 20px;
-}
-.stat-card {
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 12px 16px;
-}
-.stat-val { font-size: 24px; font-weight: 700; color: var(--brand); }
-.stat-lbl { font-size: 12px; color: var(--sub); margin-top: 2px; }
-
-/* ── กล่องตัวกรอง ──────────────────────────────────────── */
-.filter-box {
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 16px; margin-bottom: 20px;
-}
-.filter-grid {
-  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 10px;
-}
-@media (max-width: 900px) {
-  .filter-grid { grid-template-columns: 1fr 1fr; }
-}
-input, select {
-  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--bg); color: var(--ink); font: inherit; font-size: 13px;
-}
-input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
-
-/* ── ตารางระเบียน ──────────────────────────────────────── */
-.table-wrap {
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-  overflow-x: auto; margin-bottom: 20px;
-}
-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-th {
-  background: var(--bg); padding: 10px 12px; font-weight: 600; color: var(--sub);
-  border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 12px;
-}
-td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-tr:hover td { background: var(--bg); }
-.tag {
-  display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px;
-  background: var(--accent-tint); color: var(--accent); margin-right: 4px; white-space: nowrap;
-}
-.tag-sub { background: var(--bg); color: var(--sub); border: 1px solid var(--line); }
-.link-handle {
-  display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px;
-  color: var(--brand); text-decoration: none; font-weight: 500;
-}
-.link-handle:hover { text-decoration: underline; }
-
-/* ── Pagination ────────────────────────────────────────── */
-.page-bar {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-  font-size: 13px; color: var(--sub); margin-bottom: 30px;
-}
-.page-acts { display: flex; gap: 6px; align-items: center; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scholar · ทำเนียบงานวิจัย แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. (872 รายการ)</title>
+  <link rel="icon" type="image/png" href="rnai_logo.png">
+  <link rel="apple-touch-icon" href="rnai_logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="stou-theme.css">
+  <style>
+    body { margin: 0; padding: 0; }
+    .container { max-width: 1360px; margin: 0 auto; padding: 18px 22px 32px; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* Filter Box */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 1020px) {
+      .filter-grid { grid-template-columns: 1fr 1fr; }
+      .filter-grid > div:first-child { grid-column: 1 / -1; }
+    }
+    .filter-box input, .filter-box select {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 13.5px;
+    }
+
+    /* Toolbar & Pagination */
+    .page-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--sub);
+      margin-bottom: 14px;
+    }
+    .page-acts { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: var(--panel);
+      padding: 3px;
+      gap: 3px;
+    }
+    .view-toggle button {
+      padding: 5px 12px;
+      border: 0;
+      border-radius: 99px;
+      background: transparent;
+      color: var(--sub);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .view-toggle button.active {
+      background: var(--stou-gold-500);
+      color: var(--on-gold);
+      font-weight: 700;
+    }
+
+    /* Mobile-style Card Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+    .rec-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .rec-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--stou-gold-500);
+      box-shadow: var(--shadow-md);
+    }
+    .rec-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .yr-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: var(--gold-tint);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .wt-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: var(--brand-tint);
+      color: var(--brand);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .sub-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .rec-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--ink);
+      margin: 0;
+    }
+    .rec-meta {
+      font-size: 12.5px;
+      color: var(--sub);
+      line-height: 1.5;
+    }
+    .rec-meta strong { color: var(--ink); font-weight: 600; }
+    .rec-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      flex-wrap: wrap;
+    }
+    .rec-id {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--sub);
+    }
+    .rec-btns { display: flex; gap: 6px; align-items: center; }
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--brand);
+      color: var(--brand);
+      background: transparent;
+      transition: all .15s ease;
+    }
+    .pill-link:hover { background: var(--brand); color: var(--brand-on); }
+    .pill-link.ask {
+      border-color: var(--line);
+      color: var(--sub);
+    }
+    .pill-link.ask:hover { border-color: var(--stou-gold-500); color: var(--ink); background: var(--gold-tint); }
+
+    /* Table View */
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { padding: 11px 12px; white-space: nowrap; font-size: 12px; }
+    td { padding: 11px 12px; vertical-align: top; }
+    tr:hover td { background: var(--panel-alt); }
+    .tag {
+      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px;
+      background: var(--brand-tint); color: var(--brand); font-weight: 600; margin-right: 4px; white-space: nowrap;
+    }
+    .tag-sub { background: var(--bg); color: var(--sub); border: 1px solid var(--line); font-weight: 500; }
+    .link-handle {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 12px;
+      color: var(--brand); text-decoration: none; font-weight: 700; white-space: nowrap;
+    }
+    .link-handle:hover { text-decoration: underline; }
+
+    /* Detail Modal */
+    .det-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .det-meta-grid span { color: var(--sub); display: block; font-size: 11.5px; }
+    .det-meta-grid strong { color: var(--ink); font-weight: 700; }
+  </style>
 </head>
 <body>
 
 <header>
-  <div style="display:flex; align-items:center; gap:12px;">
-    <img src="oet_logo_gold.png" width="38" height="32" alt="OET STOU" style="object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35)); flex-shrink:0;">
+  <a href="scholar.html" class="brand-wrap">
+    <img src="rnai_logo.png" width="38" height="38" alt="Scholar" class="brand-logo">
     <div class="brand">
-      <h1>📚 ทำเนียบงานวิจัย แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา มสธ. พ.ศ. 2555–2569 (794 ระเบียน)</h1>
-      <p>แขนงวิชาเทคโนโลยีและสื่อสารการศึกษา · สำนักบัณฑิตศึกษา มหาวิทยาลัยสุโขทัยธรรมาธิราช</p>
+      <h1 class="brand-title">Scholar</h1>
+      <p class="brand-sub" data-th="ทำเนียบงานวิจัย 872 เรื่อง · มสธ." data-en="Research Catalog (872) · STOU">ทำเนียบงานวิจัย 872 เรื่อง · มสธ.</p>
     </div>
-  </div>
+  </a>
   <div class="nav-seg" role="navigation" aria-label="เมนูหลัก">
-    <a href="scholar.html" class="nav-pill">💬 ผู้ช่วยสืบค้น</a>
-    <a href="catalog" class="nav-pill active">📚 ทำเนียบ 794 เรื่อง</a>
-    <a href="guide" class="nav-pill">📖 คู่มือ 13 หมวดหมู่ (61 เรื่อง)</a>
+    <a href="scholar.html" class="nav-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span data-th="ผู้ช่วย" data-en="Assistant">ผู้ช่วย</span>
+    </a>
+    <a href="catalog" class="nav-pill active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span data-th="ทำเนียบ 872" data-en="Catalog 872">ทำเนียบ 872</span>
+    </a>
+    <a href="guide" class="nav-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      <span data-th="คู่มือ 83" data-en="Guide 83">คู่มือ 83</span>
+    </a>
   </div>
   <div class="header-actions">
-    <a href="edtech_stou_2555_2569.csv" download="edtech_stou_2555_2569.csv" class="btn btn-primary" style="background:var(--ok);">
-      📥 ดาวน์โหลด Excel (794 รายการ)
+    <a href="edtech_stou_2555_2569.csv" download="edtech_stou_2555_2569.csv" class="btn-action gold" title="ดาวน์โหลดไฟล์ Excel (CSV)">
+      📥 <span data-th="Excel (872)" data-en="Excel">Excel (872)</span>
     </a>
+    <button type="button" id="stouGearBtn" class="stou-settings-btn" title="ตั้งค่า UX/UI และบัญชี" aria-label="ตั้งค่า"></button>
   </div>
 </header>
 
@@ -162,16 +255,16 @@ tr:hover td { background: var(--bg); }
   <!-- ภาพรวมสถิติ -->
   <div class="stats-grid">
     <div class="stat-card">
-      <div class="stat-val" id="cntTotal">794</div>
-      <div class="stat-lbl" id="lblStatScope">ระเบียนแขนงเทคโนโลยีและสื่อสารการศึกษา (พ.ศ. 2555–2569)</div>
+      <div class="stat-val" id="cntTotal">872</div>
+      <div class="stat-lbl" id="lblStatScope">คลังงานวิจัยทั้งหมด (พ.ศ. 2555–2569)</div>
     </div>
     <div class="stat-card">
       <div class="stat-val" id="cntInst" style="color:var(--accent);">442</div>
-      <div class="stat-lbl">งานวิจัยสถาบัน / โครงการวิจัยคณาจารย์</div>
+      <div class="stat-lbl">งานวิจัยสถาบัน / คณาจารย์</div>
     </div>
     <div class="stat-card">
-      <div class="stat-val" id="cntIS" style="color:var(--gold);">351</div>
-      <div class="stat-lbl">การศึกษาค้นคว้าอิสระ (IS - แผน ข)</div>
+      <div class="stat-val" id="cntIS" style="color:var(--gold);">428</div>
+      <div class="stat-lbl">การศึกษาค้นคว้าอิสระ (IS แผน ข)</div>
     </div>
     <div class="stat-card">
       <div class="stat-val" id="cntThesis" style="color:var(--ok);">1</div>
@@ -179,25 +272,25 @@ tr:hover td { background: var(--bg); }
     </div>
   </div>
 
-  <!-- แถบค้นหาและตัวกรอง -->
+  <!-- แถบค้นหา + ชิปประเภทงานแบบ Mobile App -->
   <div class="filter-box">
     <div class="filter-grid">
       <div>
-        <input id="qSearch" placeholder="🔍 ค้นชื่อเรื่อง, ผู้วิจัย, อาจารย์ที่ปรึกษา หรือรหัสระเบียน..." oninput="filterData()">
+        <input id="qSearch" placeholder="🔍 ค้นชื่อเรื่อง, ผู้วิจัย, อาจารย์ที่ปรึกษา หรือรหัสระเบียน…" data-ph-th="🔍 ค้นชื่อเรื่อง, ผู้วิจัย, อาจารย์ที่ปรึกษา หรือรหัสระเบียน…" data-ph-en="🔍 Search title, author, advisor, or record ID…" oninput="filterData()">
       </div>
       <div>
-        <select id="fType" onchange="filterData()">
-          <option value="">ทุกประเภทงาน (794 รายการ)</option>
-          <option value="institutional">งานวิจัยสถาบัน/โครงการวิจัยของคณาจารย์ (442 เรื่อง)</option>
-          <option value="is">การศึกษาค้นคว้าอิสระ แผน ข (39 เรื่อง)</option>
-          <option value="thesis">วิทยานิพนธ์ แผน ก (1 เรื่อง)</option>
+        <select id="fType" onchange="syncTypeChips(); filterData()">
+          <option value="">ทุกประเภทงาน (872)</option>
+          <option value="institutional">วิจัยสถาบัน/คณาจารย์ (442)</option>
+          <option value="is">IS แผน ข (428)</option>
+          <option value="thesis">วิทยานิพนธ์ แผน ก (1)</option>
           <option value="dissertation">ดุษฎีนิพนธ์</option>
         </select>
       </div>
       <div>
         <select id="fMethod" onchange="filterData()">
           <option value="">ทุกวิธีวิจัย</option>
-          <option value="r_and_d">วิจัยและพัฒนา (R&D)</option>
+          <option value="r_and_d">วิจัยและพัฒนา (R&amp;D)</option>
           <option value="experimental">วิจัยเชิงทดลอง</option>
           <option value="survey">วิจัยเชิงสำรวจ</option>
         </select>
@@ -217,57 +310,90 @@ tr:hover td { background: var(--bg); }
       <div>
         <select id="fYear" onchange="filterData()">
           <option value="">ทุกปี พ.ศ. (2555–2569)</option>
-          <!-- Years will be injected -->
         </select>
       </div>
     </div>
+
+    <!-- ชิปกรองด่วนสไตล์ Mobile -->
+    <div class="stou-chips" id="typeChips">
+      <button type="button" class="stou-chip active" data-type="" onclick="pickType('')">ทั้งหมด <span class="num" id="chAll">872</span></button>
+      <button type="button" class="stou-chip" data-type="institutional" onclick="pickType('institutional')">วิจัยสถาบัน/คณาจารย์ <span class="num" id="chInst">442</span></button>
+      <button type="button" class="stou-chip" data-type="is" onclick="pickType('is')">IS แผน ข <span class="num" id="chIs">428</span></button>
+      <button type="button" class="stou-chip" data-type="thesis" onclick="pickType('thesis')">วิทยานิพนธ์ แผน ก <span class="num" id="chThesis">1</span></button>
+      <button type="button" class="stou-chip" data-type="dissertation" onclick="pickType('dissertation')">ดุษฎีนิพนธ์ <span class="num" id="chDiss">1</span></button>
+    </div>
   </div>
 
-  <!-- แถบระบุจำนวนผลลัพธ์และการแบ่งหน้า (ด้านบน) -->
+  <!-- แถบผลลัพธ์ + สลับมุมมอง การ์ด / ตาราง -->
   <div class="page-bar">
-    <div>พบ <strong id="lblFilteredCount" style="color:var(--brand);">0</strong> รายการ (กำลังแสดงรายการที่ <span id="lblRange">0</span> จากคลังทั้งหมด <span id="lblTotalCount">794</span> รายการ)</div>
+    <div>พบ <strong id="lblFilteredCount" style="color:var(--brand);">0</strong> รายการ (แสดง <span id="lblRange">0</span> จาก <span id="lblTotalCount">872</span>)</div>
     <div class="page-acts">
-      <label for="selPageSize" style="font-size:12px; color:var(--sub);">แสดงต่อหน้า:</label>
-      <select id="selPageSize" onchange="changePageSize(this.value)" style="width:auto; padding:4px 8px; font-size:12px;">
-        <option value="50">50 รายการ</option>
-        <option value="100" selected>100 รายการ</option>
+      <div class="view-toggle" role="group" aria-label="มุมมองแสดงผล">
+        <button type="button" id="btnViewCard" class="active" onclick="setCatalogView('card')">🗂️ การ์ด</button>
+        <button type="button" id="btnViewTable" onclick="setCatalogView('table')">📊 ตาราง</button>
+      </div>
+      <label for="selPageSize" style="font-size:12px; color:var(--sub);">ต่อหน้า:</label>
+      <select id="selPageSize" onchange="changePageSize(this.value)" style="width:auto; padding:5px 10px; font-size:12.5px;">
+        <option value="40" selected>40 รายการ</option>
+        <option value="100">100 รายการ</option>
         <option value="200">200 รายการ</option>
-        <option value="all">แสดงทั้งหมด</option>
+        <option value="all">ทั้งหมด</option>
       </select>
-      <button class="btn" onclick="prevPage()" id="btnPrev">◀ ย้อนกลับ</button>
-      <span id="lblPage" style="font-weight:600;">หน้า 1 / 1</span>
+      <button class="btn" onclick="prevPage()" id="btnPrev">◀ ก่อนหน้า</button>
+      <span id="lblPage" style="font-weight:700;">1 / 1</span>
       <button class="btn" onclick="nextPage()" id="btnNext">ถัดไป ▶</button>
     </div>
   </div>
 
-  <!-- ตารางข้อมูล -->
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th style="width:50px;">ลำดับ</th>
-          <th style="width:70px;">ปี พ.ศ.</th>
-          <th style="width:130px;">ประเภท / ขอบข่าย</th>
-          <th>ชื่อเรื่องงานวิจัย</th>
-          <th style="width:180px;">ผู้วิจัย / ที่ปรึกษา</th>
-          <th style="width:140px;">ระเบียบวิธีวิจัย</th>
-          <th style="width:100px;">ฉบับเต็ม</th>
-        </tr>
-      </thead>
-      <tbody id="tblBody">
-        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--sub);">กำลังโหลดข้อมูล 794 รายการ…</td></tr>
-      </tbody>
-    </table>
+  <!-- มุมมองการ์ด (สไตล์ Mobile App) -->
+  <div id="cardViewWrap">
+    <div id="cardsGrid" class="cards-grid">
+      <div style="grid-column:1/-1; text-align:center; padding:36px; color:var(--sub);">กำลังโหลดข้อมูล 872 รายการ…</div>
+    </div>
   </div>
 
-  <!-- แถบระบุจำนวนผลลัพธ์และการแบ่งหน้า (ด้านล่าง) -->
+  <!-- มุมมองตาราง -->
+  <div id="tableViewWrap" style="display:none;">
+    <div class="table-wrap mobile-cards">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:48px;">ลำดับ</th>
+            <th style="width:72px;">ปี พ.ศ.</th>
+            <th style="width:140px;">ประเภท / ขอบข่าย</th>
+            <th>ชื่อเรื่องงานวิจัย</th>
+            <th style="width:190px;">ผู้วิจัย / ที่ปรึกษา</th>
+            <th style="width:140px;">ระเบียบวิธีวิจัย</th>
+            <th style="width:110px;">ฉบับเต็ม</th>
+          </tr>
+        </thead>
+        <tbody id="tblBody">
+          <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--sub);">กำลังโหลดข้อมูล 872 รายการ…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pagination ด้านล่าง -->
   <div class="page-bar" style="margin-top: 14px;">
-    <div>พบ <strong id="lblFilteredCountBottom" style="color:var(--brand);">0</strong> รายการ (กำลังแสดงรายการที่ <span id="lblRangeBottom">0</span> จากคลังทั้งหมด <span id="lblTotalCountBottom">794</span> รายการ)</div>
+    <div>พบ <strong id="lblFilteredCountBottom" style="color:var(--brand);">0</strong> รายการ (แสดง <span id="lblRangeBottom">0</span> จาก <span id="lblTotalCountBottom">872</span>)</div>
     <div class="page-acts">
-      <button class="btn" onclick="prevPage()" id="btnPrevBottom">◀ ย้อนกลับ</button>
-      <span id="lblPageBottom" style="font-weight:600;">หน้า 1 / 1</span>
+      <button class="btn" onclick="prevPage()" id="btnPrevBottom">◀ ก่อนหน้า</button>
+      <span id="lblPageBottom" style="font-weight:700;">1 / 1</span>
       <button class="btn" onclick="nextPage()" id="btnNextBottom">ถัดไป ▶</button>
     </div>
+  </div>
+</div>
+
+<!-- Modal รายละเอียดระเบียน (คลิกการ์ดเพื่อดูรายละเอียดโดยคงแถบเมนูไว้) -->
+<div class="stou-modal-bg" id="recDetailModal" onclick="if(event.target===this) closeRecDetail()">
+  <div class="stou-modal" style="max-width:560px;" role="dialog" aria-modal="true">
+    <div class="stou-modal-hd">
+      <b id="detModalId">รายละเอียดงานวิจัย</b>
+      <button type="button" onclick="closeRecDetail()" aria-label="ปิด">✕</button>
+    </div>
+    <div class="stou-modal-bd" id="detModalBody"></div>
+    <div class="stou-modal-ft" id="detModalFoot"></div>
   </div>
 </div>
 
@@ -275,19 +401,13 @@ tr:hover td { background: var(--bg); }
 let allData = [];
 let filteredData = [];
 let currentPage = 1;
-let pageSize = 100;
-let currentScope = 'edtech';
-
-function changePageSize(val) {
-  pageSize = val === 'all' ? 'all' : parseInt(val, 10);
-  currentPage = 1;
-  renderTable();
-}
+let pageSize = 40;
+let catalogView = window.innerWidth <= 860 ? 'card' : 'card';
 
 const WORK_LABEL = {
-  institutional: 'งานวิจัยสถาบัน/คณาจารย์',
+  institutional: 'วิจัยสถาบัน/คณาจารย์',
   thesis: 'วิทยานิพนธ์ (แผน ก)',
-  is: 'การศึกษาค้นคว้าอิสระ (แผน ข)',
+  is: 'IS (แผน ข)',
   dissertation: 'ดุษฎีนิพนธ์'
 };
 const METHOD_LABEL = {
@@ -296,35 +416,63 @@ const METHOD_LABEL = {
   survey: 'วิจัยเชิงสำรวจ'
 };
 
-function isEdTech(d) {
-  if (d.e && d.e.length) return true;   // หลักฐานแขนงจากช่อง Subject/program ของ STOUIR
-  if (d.p === 'เทคโนโลยีและสื่อสารการศึกษา') return true;
-  const text = `${d.p || ''} ${d.t || ''}`.toLowerCase();
-  return text.includes('เทคโนโลยีและสื่อสารการศึกษา');
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function setCatalogView(v) {
+  catalogView = v;
+  document.getElementById('btnViewCard').classList.toggle('active', v === 'card');
+  document.getElementById('btnViewTable').classList.toggle('active', v === 'table');
+  document.getElementById('cardViewWrap').style.display = v === 'card' ? 'block' : 'none';
+  document.getElementById('tableViewWrap').style.display = v === 'table' ? 'block' : 'none';
+  renderCurrentView();
+}
+
+function pickType(t) {
+  document.getElementById('fType').value = t;
+  syncTypeChips();
+  filterData();
+}
+function syncTypeChips() {
+  const cur = document.getElementById('fType').value;
+  document.querySelectorAll('#typeChips .stou-chip').forEach(b => {
+    b.classList.toggle('active', b.dataset.type === cur);
+  });
+}
+
+function changePageSize(val) {
+  pageSize = val === 'all' ? 'all' : parseInt(val, 10);
+  currentPage = 1;
+  renderCurrentView();
 }
 
 function updateStats() {
   const base = allData;
+  const nInst = base.filter(d => d.w === 'institutional').length;
+  const nIs = base.filter(d => d.w === 'is').length;
+  const nTh = base.filter(d => d.w === 'thesis').length;
+  const nDiss = base.filter(d => d.w === 'dissertation').length;
+
   document.getElementById('cntTotal').textContent = base.length.toLocaleString();
-  const elInst = document.getElementById('cntInst');
-  if (elInst) elInst.textContent = base.filter(d => d.w === 'institutional').length.toLocaleString();
-  document.getElementById('cntIS').textContent = base.filter(d => d.w === 'is').length.toLocaleString();
-  document.getElementById('cntThesis').textContent = base.filter(d => d.w === 'thesis').length.toLocaleString();
-  document.getElementById('lblStatScope').textContent = 'ระเบียนแขนงเทคโนโลยีและสื่อสารการศึกษา (พ.ศ. 2555–2569)';
-  document.getElementById('lblTotalCount').textContent = base.length.toLocaleString();
-  document.getElementById('lblTotalCountBottom').textContent = base.length.toLocaleString();
+  document.getElementById('cntInst').textContent = nInst.toLocaleString();
+  document.getElementById('cntIS').textContent = nIs.toLocaleString();
+  document.getElementById('cntThesis').textContent = nTh.toLocaleString();
+  document.getElementById('chAll').textContent = base.length.toLocaleString();
+  document.getElementById('chInst').textContent = nInst.toLocaleString();
+  document.getElementById('chIs').textContent = nIs.toLocaleString();
+  document.getElementById('chThesis').textContent = nTh.toLocaleString();
+  document.getElementById('chDiss').textContent = nDiss.toLocaleString();
 }
 
 async function init() {
   try {
     const res = await fetch('api/scholar/catalog');
     allData = await res.json();
-    
-    // งานนักศึกษาของแขนง (IS/วิทยานิพนธ์) ขึ้นก่อน แล้วจึงงานวิจัยคณาจารย์ — ภายในกลุ่มเรียงปีใหม่→เก่า
-    allData.sort((a, b) => ((a.w === 'institutional') - (b.w === 'institutional')) || ((b.y || 0) - (a.y || 0)));
+    allData.sort((a, b) => (b.y || 0) - (a.y || 0));
 
-    // Populate Year dropdown
-    const years = [...new Set(allData.map(d => d.y).filter(Boolean))].sort((a,b) => b - a);
+    const years = [...new Set(allData.map(d => d.y).filter(Boolean))].sort((a, b) => b - a);
     const ySel = document.getElementById('fYear');
     years.forEach(y => {
       const opt = document.createElement('option');
@@ -333,17 +481,15 @@ async function init() {
       ySel.appendChild(opt);
     });
 
-    // ตรวจสอบพารามิเตอร์ URL (เช่น ?q=ศันสนีย์)
     const urlParams = new URLSearchParams(window.location.search);
     const qParam = urlParams.get('q');
-    if (qParam) {
-      document.getElementById('qSearch').value = qParam;
-    }
+    if (qParam) document.getElementById('qSearch').value = qParam;
+
     updateStats();
     filterData();
   } catch (e) {
-    document.getElementById('tblBody').innerHTML = 
-      `<tr><td colspan="7" style="text-align:center; padding:30px; color:red;">โหลดข้อมูลไม่สำเร็จ: ${e.message}</td></tr>`;
+    document.getElementById('cardsGrid').innerHTML =
+      `<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--bad);">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}</div>`;
   }
 }
 
@@ -354,29 +500,60 @@ function filterData() {
   const fDomain = document.getElementById('fDomain').value;
   const fYear = document.getElementById('fYear').value;
 
-  const baseData = allData;
-
-  filteredData = baseData.filter(d => {
+  filteredData = allData.filter(d => {
     if (fType && d.w !== fType) return false;
     if (fMethod && d.m !== fMethod) return false;
     if (fDomain && d.dom !== fDomain) return false;
     if (fYear && String(d.y) !== fYear) return false;
     if (q) {
-      const haystack = `${d.id} ${d.t || ''} ${d.a || ''} ${d.adv || ''} ${d.p || ''}`.toLowerCase();
+      const advStr = Array.isArray(d.adv) ? d.adv.join(' ') : (d.adv || '');
+      const haystack = `${d.id} ${d.t || ''} ${d.a || ''} ${advStr} ${d.p || ''}`.toLowerCase();
       if (!haystack.includes(q)) return false;
     }
     return true;
   });
 
   currentPage = 1;
-  renderTable();
+  renderCurrentView();
 }
 
-function renderTable() {
+function openRecDetail(idx) {
+  const r = filteredData[idx];
+  if (!r) return;
+  const wt = WORK_LABEL[r.w] || r.w || '-';
+  const meth = METHOD_LABEL[r.m] || r.m || '-';
+  const adv = Array.isArray(r.adv) ? r.adv.join(', ') : (r.adv || '');
+  const askUrl = 'scholar.html?ask=' + encodeURIComponent(`ช่วยสรุปและวิเคราะห์งานวิจัยรหัส ${r.id}: ${r.t || ''}`);
+
+  document.getElementById('detModalId').textContent = `${r.id} · พ.ศ. ${r.y || '-'}`;
+  document.getElementById('detModalBody').innerHTML = `
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <span class="yr-badge">พ.ศ. ${esc(r.y || '-')}</span>
+      <span class="wt-badge">${esc(wt)}</span>
+      ${r.dom ? `<span class="sub-badge">${esc(r.dom)}</span>` : ''}
+    </div>
+    <h3 style="margin:0; font-size:17px; line-height:1.5; color:var(--ink);">${esc(r.t || '(ไม่มีชื่อเรื่อง)')}</h3>
+    <div class="det-meta-grid">
+      <div><span>ผู้วิจัย</span><strong>${esc(r.a || '-')}</strong></div>
+      <div><span>อาจารย์ที่ปรึกษา</span><strong>${esc(adv || (r.w === 'institutional' ? 'งานวิจัยคณาจารย์' : '-'))}</strong></div>
+      <div><span>ระเบียบวิธีวิจัย</span><strong>${esc(meth)}</strong></div>
+      <div><span>แขนง/สาขาวิชา</span><strong>${esc(r.p || 'เทคโนโลยีและสื่อสารการศึกษา')}</strong></div>
+    </div>
+  `;
+  document.getElementById('detModalFoot').innerHTML = `
+    <a href="${askUrl}" class="btn">💬 ถามผู้ช่วยเรื่องนี้</a>
+    ${r.u ? `<a href="${esc(r.u)}" target="_blank" rel="noopener" class="btn btn-primary">เปิดเอกสาร STOUIR ↗</a>` : '<button class="btn" onclick="closeRecDetail()">ปิด</button>'}
+  `;
+  document.getElementById('recDetailModal').classList.add('open');
+}
+function closeRecDetail() {
+  document.getElementById('recDetailModal').classList.remove('open');
+}
+
+function renderCurrentView() {
   const total = filteredData.length;
   const effectiveSize = pageSize === 'all' ? (total || 1) : pageSize;
   const totalPages = Math.ceil(total / effectiveSize) || 1;
-
   if (currentPage > totalPages) currentPage = totalPages;
   if (currentPage < 1) currentPage = 1;
 
@@ -385,81 +562,100 @@ function renderTable() {
   const pageRows = filteredData.slice(start, end);
 
   const rangeStr = total > 0 ? `${(start + 1).toLocaleString()}–${end.toLocaleString()}` : '0';
-  const pageStr = `หน้า ${currentPage} / ${totalPages}`;
+  const pageStr = `${currentPage} / ${totalPages}`;
 
-  ['lblFilteredCount', 'lblFilteredCountBottom'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = total.toLocaleString();
-  });
-  ['lblTotalCount', 'lblTotalCountBottom'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = allData.length.toLocaleString();
-  });
-  ['lblRange', 'lblRangeBottom'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = rangeStr;
-  });
-  ['lblPage', 'lblPageBottom'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = pageStr;
-  });
-  ['btnPrev', 'btnPrevBottom'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = currentPage <= 1;
-  });
-  ['btnNext', 'btnNextBottom'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = currentPage >= totalPages;
-  });
+  ['lblFilteredCount', 'lblFilteredCountBottom'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = total.toLocaleString(); });
+  ['lblTotalCount', 'lblTotalCountBottom'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = allData.length.toLocaleString(); });
+  ['lblRange', 'lblRangeBottom'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = rangeStr; });
+  ['lblPage', 'lblPageBottom'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = pageStr; });
+  ['btnPrev', 'btnPrevBottom'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = currentPage <= 1; });
+  ['btnNext', 'btnNextBottom'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = currentPage >= totalPages; });
 
-  const tbody = document.getElementById('tblBody');
-  if (!pageRows.length) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--sub);">ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
-    return;
+  if (catalogView === 'card') {
+    const grid = document.getElementById('cardsGrid');
+    if (!pageRows.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:44px 20px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); color:var(--sub);">ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา</div>`;
+      return;
+    }
+    grid.innerHTML = pageRows.map((r, i) => {
+      const globalIdx = start + i;
+      const wt = WORK_LABEL[r.w] || r.w || '-';
+      const meth = METHOD_LABEL[r.m] || r.m || '';
+      const adv = Array.isArray(r.adv) ? r.adv.join(', ') : (r.adv || '');
+      const askUrl = 'scholar.html?ask=' + encodeURIComponent(`ช่วยสรุปงานวิจัยรหัส ${r.id}: ${r.t || ''}`);
+      return `
+        <article class="rec-card" onclick="openRecDetail(${globalIdx})">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="rec-top">
+              <span class="yr-badge">พ.ศ. ${esc(r.y || '-')}</span>
+              <span class="wt-badge">${esc(wt)}</span>
+              ${meth ? `<span class="sub-badge">${esc(meth)}</span>` : ''}
+            </div>
+            <h3 class="rec-title">${esc(r.t || '(ไม่มีชื่อภาษาไทย)')}</h3>
+            <div class="rec-meta">
+              <div>ผู้วิจัย: <strong>${esc(r.a || '-')}</strong></div>
+              ${adv ? `<div>ที่ปรึกษา: ${esc(adv)}</div>` : (r.w === 'institutional' ? `<div style="color:var(--accent);">งานวิจัยคณาจารย์ / สถาบัน</div>` : '')}
+            </div>
+          </div>
+          <div class="rec-foot" onclick="event.stopPropagation()">
+            <span class="rec-id">${esc(r.id)}</span>
+            <div class="rec-btns">
+              <a href="${askUrl}" class="pill-link ask">💬 ถาม AI</a>
+              ${r.u ? `<a href="${esc(r.u)}" target="_blank" rel="noopener" class="pill-link">STOUIR ↗</a>` : ''}
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+  } else {
+    const tbody = document.getElementById('tblBody');
+    if (!pageRows.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--sub);">ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = pageRows.map((r, i) => {
+      const idx = start + i + 1;
+      const globalIdx = start + i;
+      const wt = WORK_LABEL[r.w] || r.w || '-';
+      const meth = METHOD_LABEL[r.m] || r.m || '-';
+      const adv = Array.isArray(r.adv) ? r.adv.join(', ') : (r.adv || '');
+      return `
+        <tr style="cursor:pointer;" onclick="openRecDetail(${globalIdx})">
+          <td style="color:var(--sub);">${idx}</td>
+          <td style="white-space:nowrap;"><strong>${esc(r.y || '-')}</strong></td>
+          <td>
+            <span class="tag">${esc(wt)}</span>
+            ${r.dom ? `<span class="tag tag-sub" style="margin-top:3px;">${esc(r.dom)}</span>` : ''}
+          </td>
+          <td>
+            <div style="font-weight:600; line-height:1.45; margin-bottom:3px;">${esc(r.t || '(ไม่มีชื่อภาษาไทย)')}</div>
+            <div style="font-size:11px; color:var(--sub);">รหัส: ${esc(r.id)}</div>
+          </td>
+          <td>
+            <div><strong>${esc(r.a || '-')}</strong></div>
+            ${adv ? `<div style="font-size:11.5px; color:var(--sub); margin-top:2px;">ที่ปรึกษา: ${esc(adv)}</div>` : (r.w === 'institutional' ? `<div style="font-size:11.5px; color:var(--accent); margin-top:2px;">งานวิจัยคณาจารย์</div>` : '')}
+          </td>
+          <td><span class="tag tag-sub">${esc(meth)}</span></td>
+          <td onclick="event.stopPropagation()">
+            ${r.u ? `<a href="${esc(r.u)}" target="_blank" rel="noopener" class="link-handle">เปิด STOUIR ↗</a>` : '-'}
+          </td>
+        </tr>`;
+    }).join('');
   }
-
-  tbody.innerHTML = pageRows.map((r, i) => {
-    const idx = start + i + 1;
-    const wt = WORK_LABEL[r.w] || r.w || '-';
-    const meth = METHOD_LABEL[r.m] || r.m || '-';
-    return `
-      <tr>
-        <td style="color:var(--sub);">${idx}</td>
-        <td style="white-space:nowrap;"><strong>${r.y || '-'}</strong></td>
-        <td>
-          <span class="tag">${wt}</span>
-          ${r.dom ? `<span class="tag tag-sub" style="margin-top:3px;">${r.dom}</span>` : ''}
-        </td>
-        <td>
-          <div style="font-weight:600; line-height:1.45; margin-bottom:4px;">${r.t || '(ไม่มีชื่อภาษาไทย)'}</div>
-          <div style="font-size:11px; color:var(--sub);">รหัส: ${r.id}</div>
-        </td>
-        <td>
-          <div><strong>${r.a || '-'}</strong></div>
-          ${(r.adv && (Array.isArray(r.adv) ? r.adv.length : true)) ? `<div style="font-size:11px; color:var(--sub); margin-top:2px;">ที่ปรึกษา: ${Array.isArray(r.adv) ? r.adv.join(', ') : r.adv}</div>` : (r.w === 'institutional' ? `<div style="font-size:11px; color:var(--accent); margin-top:2px;">งานวิจัยคณาจารย์</div>` : '')}
-        </td>
-        <td><span class="tag tag-sub">${meth}</span></td>
-        <td>
-          ${r.u ? `<a href="${r.u}" target="_blank" rel="noopener" class="link-handle">เปิด STOUIR ↗</a>` : '-'}
-        </td>
-      </tr>`;
-  }).join('');
 }
 
 function prevPage() {
   if (currentPage > 1) {
     currentPage--;
-    renderTable();
+    renderCurrentView();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
-
 function nextPage() {
   const effectiveSize = pageSize === 'all' ? filteredData.length : pageSize;
   const totalPages = Math.ceil(filteredData.length / effectiveSize) || 1;
   if (currentPage < totalPages) {
     currentPage++;
-    renderTable();
+    renderCurrentView();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

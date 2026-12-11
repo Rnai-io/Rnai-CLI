@@ -314,9 +314,7 @@ def _matches_filters(r: dict, work_type: str, degree_level: str, program: str,
         prog_target = program.lower()
         prog_in_record = (r.get("program", "") or "").lower()
         if prog_target not in prog_in_record:
-            # STOUIR บันทึกแขนงไว้ในช่อง Subject (keywords_th) แม้สาขาจะเป็น "ศึกษาศาสตร์"
-            text_context = (r.get("title_th", "") + " " + r.get("abstract_th", "") + " "
-                            + " ".join(r.get("keywords_th", []) or [])).lower()
+            text_context = (r.get("title_th", "") + " " + r.get("abstract_th", "")).lower()
             if prog_target not in text_context:
                 return False
     if institution and institution.lower() not in (r.get("institution", "") or "").lower():
@@ -386,9 +384,20 @@ def search_archive(session_id: str, query_th: str = "", query_en: str = "",
     hits = [_brief(r) for _, r in scored[:top_k]]
     _allow(session_id, [h["record_id"] for h in hits])
     if not hits:
-        return {"results": [], "total_in_archive": len(archive),
+        return {"results": [], "returned": 0, "total_matched": 0, "total_in_archive": len(archive),
                 "note": "ไม่พบระเบียนที่ตรง ให้เสนอคำค้นอื่นหรือขยายช่วงปี ห้ามแต่งผลลัพธ์"}
-    return {"results": hits, "returned": len(hits), "total_in_archive": len(archive)}
+    out = {
+        "results": hits,
+        "returned": len(hits),
+        "total_matched": len(scored),
+        "total_in_archive": len(archive),
+    }
+    if len(scored) > len(hits):
+        out["note"] = (
+            f"พบทั้งหมด {len(scored)} ระเบียนในคลัง ระบบแสดง {len(hits)} ระเบียนแรก "
+            "ให้แจ้งจำนวนรวมทั้งหมดแก่ผู้ใช้ด้วยเสมอ และแนะนำให้เปิดดูครบทุกรายการที่หน้าทำเนียบงานวิจัย (/catalog)"
+        )
+    return out
 
 
 def get_record(session_id: str, record_id: str) -> dict:

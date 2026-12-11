@@ -350,3 +350,23 @@ def test_institutional_research_citation():
     cite_stou = st._cite_one(rec, "stou")
     assert "รายงานการวิจัยสถาบัน/โครงการวิจัยของคณาจารย์" in cite_apa
     assert "รายงานการวิจัยสถาบัน/โครงการวิจัยของคณาจารย์" in cite_stou
+
+
+def test_compact_for_model_keeps_citation_fields_and_shrinks():
+    row = {"record_id": "STOU-1", "title_th": "ชื่อเรื่อง", "author": "ผู้วิจัย", "advisor": ["อาจารย์"],
+           "year_be": 2566, "work_type": "is", "degree_level": "master", "program": "เทคโนโลยีฯ",
+           "institution": "มสธ.", "methodology": "survey", "domain": "x",
+           "fulltext_url": "https://repository.stou.ac.th/handle/20.500.14770/1",
+           "abstract_snippet": "ก" * 220}
+    full = json.dumps({"results": [row], "returned": 1}, ensure_ascii=False)
+    small = st.compact_for_model("search_archive", full)
+    got = json.loads(small)["results"][0]
+    assert len(small) < len(full)
+    for k in ("record_id", "title_th", "author", "year_be", "work_type", "fulltext_url"):
+        assert got[k] == row[k]
+    assert "institution" not in got and "methodology" not in got
+    assert len(got["abstract_snippet"]) <= 81
+    # ผลว่าง/ถูกปฏิเสธ และเครื่องมืออื่น ต้องไม่ถูกแตะ
+    denied = json.dumps({"denied": True, "reason": "x"})
+    assert st.compact_for_model("search_archive", denied) == denied
+    assert st.compact_for_model("search_graduate_guide", full) == full
