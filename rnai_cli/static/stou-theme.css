@@ -145,40 +145,41 @@ body > header {
   height: 40px;
   padding: 2px;
   box-sizing: border-box;
-  background: #ffffff;
-  border-radius: 10px;
-  border: 1.5px solid rgba(201, 162, 39, .92);
+  background: #C9A227;
+  border-radius: 11px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
   overflow: hidden;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: stouBadgeGlow 4.5s ease-in-out infinite;
 }
-.brand-logo-wrap::after {
+.brand-logo-wrap::before {
   content: "";
   position: absolute;
-  inset: -40%;
-  background: linear-gradient(
-    115deg,
-    transparent 38%,
-    rgba(255, 240, 175, .62) 50%,
-    transparent 62%
+  inset: -50%;
+  background: conic-gradient(
+    from 0deg,
+    #9E7714 0deg,
+    #C9A227 215deg,
+    #FFE98A 290deg,
+    #FFFDF0 320deg,
+    #FFE98A 340deg,
+    #9E7714 360deg
   );
-  transform: translateX(-130%);
-  animation: stouShimmer 4.5s ease-in-out infinite;
+  animation: stouBorderOrbit 3.6s linear infinite;
   pointer-events: none;
-  z-index: 2;
+  z-index: 0;
 }
 .brand-logo-wrap .brand-logo {
   width: 100%;
   height: 100%;
-  padding: 0;
+  padding: 2px;
+  box-sizing: border-box;
   border: 0;
-  background: transparent;
+  background: #ffffff;
   box-shadow: none;
-  border-radius: 0;
+  border-radius: 9px;
   object-fit: contain;
   display: block;
   position: relative;
@@ -197,22 +198,12 @@ body > header {
   flex-shrink: 0;
   display: block;
 }
-@keyframes stouShimmer {
-  0%, 62% { transform: translateX(-130%); }
-  88%, 100% { transform: translateX(130%); }
-}
-@keyframes stouBadgeGlow {
-  0%, 58%, 100% {
-    border-color: rgba(201, 162, 39, .88);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .28), 0 0 0 0 rgba(221, 185, 74, 0);
-  }
-  75% {
-    border-color: #FFE484;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, .30), 0 0 12px 1px rgba(221, 185, 74, .58);
-  }
+@keyframes stouBorderOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .brand-logo-wrap, .brand-logo-wrap::after { animation: none; }
+  .brand-logo-wrap::before { animation: none; }
 }
 
 .brand {
@@ -1004,8 +995,8 @@ td { border-bottom: 1px solid var(--line); }
     gap: 6px !important;
   }
   .brand-wrap { gap: 7px; flex: 1; min-width: 0; }
-  .brand-logo-wrap, .brand-logo { width: 34px; height: 34px; padding: 1.5px; }
-  .brand-logo-wrap .brand-logo { width: 100%; height: 100%; padding: 0; }
+  .brand-logo-wrap, .brand-logo { width: 34px; height: 34px; padding: 2px; border-radius: 10px; }
+  .brand-logo-wrap .brand-logo { width: 100%; height: 100%; padding: 1.5px; border-radius: 8px; }
   .brand-title, body > header .brand h1 {
     font-size: clamp(11px, 3vw, 14px) !important;
     font-weight: 700 !important;
