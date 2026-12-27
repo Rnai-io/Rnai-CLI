@@ -37,11 +37,19 @@
 
   // ── Display Preferences (Single Source of Truth · WebApp uses Thai) ──
   const PREFS_KEY = 'scholarUiPrefs';
-  const defaultPrefs = { theme: 'system', fontScale: 1.0, compact: false };
+  const defaultPrefs = { theme: 'light', fontScale: 1.0, compact: false };
+  function getThemeCookie() {
+    const m = document.cookie.match(/(?:^|;\s*)rnai_theme=([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
   function loadPrefs() {
     try {
       const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
       const merged = Object.assign({}, defaultPrefs, raw);
+      if (!raw.theme) {
+        const fallback = localStorage.getItem('scholarTheme') || localStorage.getItem('scholar_theme') || getThemeCookie();
+        if (fallback === 'light' || fallback === 'dark' || fallback === 'system') merged.theme = fallback;
+      }
       delete merged.lang;
       return merged;
     } catch (_) {
@@ -51,6 +59,8 @@
   function savePrefs(p) {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+      const sec = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = 'rnai_theme=' + encodeURIComponent(p.theme || 'light') + '; path=/; max-age=31536000; SameSite=Lax' + sec;
       if (p.theme === 'light' || p.theme === 'dark') {
         localStorage.setItem('scholarTheme', p.theme);
         localStorage.setItem('scholar_theme', p.theme);
@@ -65,12 +75,16 @@
   window.scholarLang = () => 'th';
   window.scholarTr = (th) => th;
 
-  function applyPrefs(p) {
-    if (p.theme === 'light' || p.theme === 'dark') {
-      document.documentElement.setAttribute('data-theme', p.theme);
-    } else {
-      document.documentElement.removeAttribute('data-theme');
+  function resolveTheme(mode) {
+    if (mode === 'light' || mode === 'dark') return mode;
+    if (mode === 'system') {
+      return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     }
+    return 'light';
+  }
+
+  function applyPrefs(p) {
+    document.documentElement.setAttribute('data-theme', resolveTheme(p.theme));
     document.documentElement.lang = 'th';
     document.documentElement.style.setProperty('--stou-font-scale', String(p.fontScale || 1.0));
     document.body.classList.toggle('stou-compact', !!p.compact);
@@ -265,4 +279,22 @@
 
   // Apply initial prefs after mounting tabs & modal
   applyPrefs(prefs);
+
+  // Sync theme consistently across pages, bfcache (back/forward), and tabs
+  function resyncPrefs() {
+    prefs = loadPrefs();
+    applyPrefs(prefs);
+    syncModalUI();
+  }
+  window.addEventListener('pageshow', resyncPrefs);
+  window.addEventListener('storage', (e) => {
+    if (!e.key || e.key === PREFS_KEY || e.key === 'scholarTheme' || e.key === 'scholar_theme') resyncPrefs();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') resyncPrefs();
+  });
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', () => { if (prefs.theme === 'system') applyPrefs(prefs); });
+  }
 })();

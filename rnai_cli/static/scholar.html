@@ -6,6 +6,7 @@
 <head>
   <script>/* ฐาน URL: ใช้ได้ทั้งที่ราก "/" และใต้ "/scholar/" (Tailscale Funnel) */(function(){var p=location.pathname.replace(/\/(scholar\.html|catalog(\.html)?|guide(\.html)?|index\.html)?$/,'');document.write('<base href="'+p+'/">');})();</script>
   <script src="stou-auth.js"></script>
+  <script>(function(){try{var p=JSON.parse(localStorage.getItem('scholarUiPrefs')||'{}');var t=p.theme||localStorage.getItem('scholarTheme')||localStorage.getItem('scholar_theme')||(document.cookie.match(/(?:^|;\s*)rnai_theme=([^;]+)/)||[])[1]||'light';if(t==='system'){var dk=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',dk?'dark':'light');}else{document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}if(p.fontScale)document.documentElement.style.setProperty('--stou-font-scale',String(p.fontScale));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>สืบค้นคลัง IS/วิทยานิพนธ์ & ผู้ช่วยสืบค้นบัณฑิตศึกษา มสธ.</title>
@@ -15,72 +16,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #f6f8f7;
-      --panel: #ffffff;
-      --ink: #161b1a;
-      --sub: #5a6562;
-      --line: #dfe5e2;
-      --brand: #0b3945;
-      --brand-ink: #0b3945;
-      --brand-tint: #eaf2f4;
-      --gold: #b8860b;
-      --gold-tint: #fbf6e6;
-      --accent: #c2674a;
-      --accent-tint: #f9efea;
-      --ok: #1f6e4a;
-      --ok-tint: #e8f5ee;
-      --warn: #9c6b14;
-      --bad: #b43228;
-      --radius: 12px;
-      --shadow-sm: 0 1px 3px rgba(11, 57, 69, 0.06);
-      --shadow-md: 0 4px 16px rgba(11, 57, 69, 0.08);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #111514;
-        --panel: #1a201e;
-        --ink: #eef2f0;
-        --sub: #9ca8a4;
-        --line: #2b3330;
-        --brand: #7fb8c4;
-        --brand-ink: #a9d3dc;
-        --brand-tint: #1b2d31;
-        --gold: #e6c25a;
-        --gold-tint: #2a2516;
-        --accent: #e08f6f;
-        --accent-tint: #2b211d;
-        --ok: #6fcf97;
-        --ok-tint: #172820;
-        --warn: #f2c94c;
-        --bad: #eb5757;
-        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
-        --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
-      }
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #111514;
-      --panel: #1a201e;
-      --ink: #eef2f0;
-      --sub: #9ca8a4;
-      --line: #2b3330;
-      --brand: #7fb8c4;
-      --brand-ink: #a9d3dc;
-      --brand-tint: #1b2d31;
-      --gold: #e6c25a;
-      --gold-tint: #2a2516;
-      --accent: #e08f6f;
-      --accent-tint: #2b211d;
-      --ok: #6fcf97;
-      --ok-tint: #172820;
-      --warn: #f2c94c;
-      --bad: #eb5757;
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
-    }
-
     * {
       box-sizing: border-box;
     }
@@ -149,8 +84,7 @@
       box-shadow: var(--shadow-sm);
     }
 
-    :root[data-theme="dark"] .nav-pill.active,
-    :root:not([data-theme="light"]) .nav-pill.active {
+    :root[data-theme="dark"] .nav-pill.active {
       color: #0e1719;
     }
 
@@ -315,8 +249,7 @@
       font-weight: 600;
     }
 
-    :root[data-theme="dark"] button.primary,
-    :root:not([data-theme="light"]) button.primary {
+    :root[data-theme="dark"] button.primary {
       color: #10201f;
     }
 
@@ -925,8 +858,7 @@
       flex-shrink: 0;
     }
 
-    :root[data-theme="dark"] #send,
-    :root:not([data-theme="light"]) #send {
+    :root[data-theme="dark"] #send {
       color: #10201f;
     }
 
