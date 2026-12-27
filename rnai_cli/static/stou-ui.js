@@ -1,7 +1,7 @@
 /* Scholar WebApp Shared UI Shell — สอดคล้องกับ Mobile App (Material 3 · STOU Green–Gold)
    - แถบเมนูล่าง (SVG icons) สำหรับจอมือถือ
-   - ปุ่มตั้งค่า 2 แท็บ (UX/UI + บัญชี/รหัสเข้าใช้) มุมขวาบน
-   - ปุ่มสถานะออนไลน์/รหัสเข้าใช้ + Toast Notification + รองรับภาษา TH/EN */
+   - ปุ่มตั้งค่า 2 แท็บ (ตั้งค่าหน้าจอ + บัญชี/รหัสเข้าใช้) มุมขวาบน
+   - ปุ่มสถานะออนไลน์/รหัสเข้าใช้ + Toast Notification (WebApp ใช้ภาษาไทยเป็นหลัก) */
 (function () {
   const path = location.pathname.replace(/\/+$/, '') || '/';
   const page = /catalog/.test(path) ? 'catalog' : /guide/.test(path) ? 'guide' : 'scholar';
@@ -35,13 +35,15 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
   };
 
-  // ── UX/UI Preferences (Single Source of Truth) ──
+  // ── Display Preferences (Single Source of Truth · WebApp uses Thai) ──
   const PREFS_KEY = 'scholarUiPrefs';
-  const defaultPrefs = { theme: 'system', fontScale: 1.0, compact: false, lang: 'th' };
+  const defaultPrefs = { theme: 'system', fontScale: 1.0, compact: false };
   function loadPrefs() {
     try {
       const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-      return Object.assign({}, defaultPrefs, raw);
+      const merged = Object.assign({}, defaultPrefs, raw);
+      delete merged.lang;
+      return merged;
     } catch (_) {
       return Object.assign({}, defaultPrefs);
     }
@@ -60,8 +62,8 @@
   }
 
   let prefs = loadPrefs();
-  window.scholarLang = () => (prefs.lang === 'en' ? 'en' : 'th');
-  window.scholarTr = (th, en) => (prefs.lang === 'en' ? en : th);
+  window.scholarLang = () => 'th';
+  window.scholarTr = (th) => th;
 
   function applyPrefs(p) {
     if (p.theme === 'light' || p.theme === 'dark') {
@@ -69,29 +71,9 @@
     } else {
       document.documentElement.removeAttribute('data-theme');
     }
-    const isEn = p.lang === 'en';
-    document.documentElement.lang = isEn ? 'en' : 'th';
+    document.documentElement.lang = 'th';
     document.documentElement.style.setProperty('--stou-font-scale', String(p.fontScale || 1.0));
     document.body.classList.toggle('stou-compact', !!p.compact);
-
-    // Update bottom tabs + desktop nav + subtitle according to language
-    const tabLabels = {
-      scholar: isEn ? 'Assistant' : 'ผู้ช่วย',
-      catalog: isEn ? 'Catalog' : 'ทำเนียบ',
-      guide: isEn ? 'Guide' : 'คู่มือ',
-      drawer: isEn ? 'History' : 'ประวัติ/ค้น',
-    };
-    document.querySelectorAll('.stou-tab[data-tab]').forEach(el => {
-      const sp = el.querySelector('span:last-child');
-      if (sp && tabLabels[el.dataset.tab]) sp.textContent = tabLabels[el.dataset.tab];
-    });
-
-    document.querySelectorAll('[data-th][data-en]').forEach(el => {
-      el.textContent = isEn ? el.dataset.en : el.dataset.th;
-    });
-    document.querySelectorAll('[data-ph-th][data-ph-en]').forEach(el => {
-      el.placeholder = isEn ? el.dataset.phEn : el.dataset.phTh;
-    });
   }
 
   // Expose compatible toggleTheme in case any legacy handler calls it
@@ -119,12 +101,7 @@
         '<button type="button" class="stou-modal-tab" data-mtab="acc" data-th="🔑 บัญชี & รหัสเข้าใช้" data-en="🔑 Account & Code">🔑 บัญชี & รหัสเข้าใช้</button>' +
       '</div>' +
       '<div class="stou-modal-bd" id="stouTabUx">' +
-        '<div><span class="stou-opt-lbl" data-th="ภาษา / Language" data-en="Language / ภาษา">ภาษา / Language</span>' +
-          '<div class="stou-seg cols2" data-group="lang">' +
-            '<button type="button" data-val="th">ไทย (TH)</button>' +
-            '<button type="button" data-val="en">English (EN)</button>' +
-          '</div></div>' +
-        '<div><span class="stou-opt-lbl" data-th="ธีมสีหน้าจอ" data-en="Theme Mode">ธีมสีหน้าจอ</span>' +
+        '<div><span class="stou-opt-lbl">ธีมสีหน้าจอ</span>' +
           '<div class="stou-seg" data-group="theme">' +
             '<button type="button" data-val="system" data-th="ตามระบบ" data-en="System">ตามระบบ</button>' +
             '<button type="button" data-val="light" data-th="☀️ สว่าง" data-en="☀️ Light">☀️ สว่าง</button>' +
@@ -171,7 +148,6 @@
   }
 
   function syncModalUI() {
-    modalBg.querySelectorAll('[data-group="lang"] button').forEach(b => b.classList.toggle('active', b.dataset.val === (prefs.lang || 'th')));
     modalBg.querySelectorAll('[data-group="theme"] button').forEach(b => b.classList.toggle('active', b.dataset.val === prefs.theme));
     modalBg.querySelectorAll('[data-group="fontScale"] button').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === Number(prefs.fontScale)));
     const chk = modalBg.querySelector('#stouCompactChk');
@@ -192,9 +168,6 @@
   modalBg.querySelector('#stouCloseSettings').addEventListener('click', () => modalBg.classList.remove('open'));
   modalBg.querySelectorAll('.stou-modal-tab').forEach(b => b.addEventListener('click', () => switchModalTab(b.dataset.mtab)));
 
-  modalBg.querySelectorAll('[data-group="lang"] button').forEach(b => b.addEventListener('click', () => {
-    prefs.lang = b.dataset.val; savePrefs(prefs); applyPrefs(prefs); syncModalUI();
-  }));
   modalBg.querySelectorAll('[data-group="theme"] button').forEach(b => b.addEventListener('click', () => {
     prefs.theme = b.dataset.val; savePrefs(prefs); applyPrefs(prefs); syncModalUI();
   }));
