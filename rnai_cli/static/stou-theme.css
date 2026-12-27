@@ -936,13 +936,30 @@ td { border-bottom: 1px solid var(--line); }
   body > header .nav-seg { display: none !important; }
   body > nav,
   body > header {
-    min-height: 58px;
-    padding: calc(8px + env(safe-area-inset-top)) 12px 8px !important;
-    gap: 8px !important;
+    min-height: 56px;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 8px !important;
+    gap: 6px !important;
   }
+  .brand-wrap { gap: 8px; flex: 1; min-width: 0; }
   .brand-logo { width: 34px; height: 34px; padding: 2px; }
-  .brand-title, body > header .brand h1 { font-size: 16.5px !important; }
-  .brand-sub, body > nav .brand small, body > header .brand p { font-size: 11.5px !important; }
+  .brand-title, body > header .brand h1 {
+    font-size: clamp(11.5px, 3.25vw, 14.5px) !important;
+    font-weight: 700 !important;
+    line-height: 1.22 !important;
+    letter-spacing: -0.02em;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .brand-sub, body > nav .brand small, body > header .brand p {
+    font-size: 10.5px !important;
+    line-height: 1.25;
+  }
+  .header-actions { gap: 5px; }
+  .status-pill { padding: 3px 8px; font-size: 10.5px; gap: 4px; }
+  .status-dot { width: 7px; height: 7px; }
+  .stou-settings-btn { width: 34px; height: 34px; }
+  .stou-settings-btn svg { width: 18px; height: 18px; }
   #modelBadge, #archiveBadge { display: none !important; }
 
   .container { padding: 12px 12px 24px !important; }
