@@ -140,11 +140,9 @@ body > header {
 
 .brand-logo {
   width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  border: 1.3px solid rgba(201, 162, 39, .68);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
-  object-fit: cover;
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35));
   flex-shrink: 0;
   display: block;
 }
@@ -937,7 +935,7 @@ td { border-bottom: 1px solid var(--line); }
     padding: calc(8px + env(safe-area-inset-top)) 12px 8px !important;
     gap: 8px !important;
   }
-  .brand-logo { width: 34px; height: 34px; }
+  .brand-logo { width: 34px; height: 28px; }
   .brand-title, body > header .brand h1 { font-size: 16.5px !important; }
   .brand-sub, body > nav .brand small, body > header .brand p { font-size: 11.5px !important; }
   #modelBadge, #archiveBadge { display: none !important; }
