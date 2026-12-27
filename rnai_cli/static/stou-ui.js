@@ -115,7 +115,7 @@
         '<button type="button" id="stouCloseSettings" aria-label="ปิด">✕</button>' +
       '</div>' +
       '<div class="stou-modal-tabs">' +
-        '<button type="button" class="stou-modal-tab active" data-mtab="ux" data-th="🎨 UX / UI" data-en="🎨 UX / UI">🎨 UX / UI</button>' +
+        '<button type="button" class="stou-modal-tab active" data-mtab="ux" data-th="🎨 ตั้งค่าหน้าจอ" data-en="🎨 Display Settings">🎨 ตั้งค่าหน้าจอ</button>' +
         '<button type="button" class="stou-modal-tab" data-mtab="acc" data-th="🔑 บัญชี & รหัสเข้าใช้" data-en="🔑 Account & Code">🔑 บัญชี & รหัสเข้าใช้</button>' +
       '</div>' +
       '<div class="stou-modal-bd" id="stouTabUx">' +
@@ -249,7 +249,7 @@
     gearBtn.type = 'button';
     gearBtn.id = 'stouGearBtn';
     gearBtn.className = 'stou-settings-btn';
-    gearBtn.title = 'ตั้งค่าหน้าตา & UX/UI';
+    gearBtn.title = 'ตั้งค่าหน้าจอและบัญชี';
     gearBtn.setAttribute('aria-label', 'ตั้งค่าหน้าตาและการใช้งาน');
     gearBtn.innerHTML = ICONS.settings;
     gearBtn.addEventListener('click', () => window.openScholarSettings('ux'));
