@@ -91,9 +91,9 @@
   const modalBg = document.createElement('div');
   modalBg.className = 'stou-modal-bg';
   modalBg.innerHTML =
-    '<div class="stou-modal" role="dialog" aria-modal="true" aria-label="ตั้งค่า Scholar">' +
+    '<div class="stou-modal" role="dialog" aria-modal="true" aria-label="ตั้งค่า STOU">' +
       '<div class="stou-modal-hd">' +
-        '<b>' + ICONS.settings + '<span data-th="ตั้งค่า Scholar" data-en="Scholar Settings">ตั้งค่า Scholar</span></b>' +
+        '<b>' + ICONS.settings + '<span>ตั้งค่า STOU</span></b>' +
         '<button type="button" id="stouCloseSettings" aria-label="ปิด">✕</button>' +
       '</div>' +
       '<div class="stou-modal-tabs">' +
@@ -115,7 +115,7 @@
             '<button type="button" data-val="1.25" data-th="ใหญ่มาก" data-en="XL">ใหญ่มาก</button>' +
           '</div></div>' +
         '<label class="stou-row-sw"><span data-th="โหมดแสดงผลกระชับ (เห็นข้อมูลมากขึ้น)" data-en="Compact layout (show more items)">โหมดแสดงผลกระชับ (เห็นข้อมูลมากขึ้น)</span><input type="checkbox" id="stouCompactChk"></label>' +
-        '<div class="stou-ver" data-th="Scholar 1.1.0 · คลังวิจัย 872 เรื่อง · คู่มือและหลักสูตร 83 เรื่อง" data-en="Scholar 1.1.0 · 872 Records · 83 Guides & Curriculum">Scholar 1.1.0 · คลังวิจัย 872 เรื่อง · คู่มือและหลักสูตร 83 เรื่อง</div>' +
+        '<div class="stou-ver">STOU มหาวิทยาลัยสุโขทัยธรรมาธิราช · คลังวิจัย 872 เรื่อง · คู่มือและหลักสูตร 83 เรื่อง</div>' +
       '</div>' +
       '<div class="stou-modal-bd" id="stouTabAcc" style="display:none;">' +
         '<div>' +

@@ -686,6 +686,7 @@ class ScholarHandler(BaseHTTPRequestHandler):
             "/scholar.js", "/style.css", "/stou-theme.css", "/stou-ui.js", "/stou-auth.js",
             "/stou_research_2555_2569.csv", "/edtech_stou_2555_2569.csv",
             "/rnai_logo.png", "/oet_logo_gold.png", "/oet_logo_gold_512.png", "/app_launcher_icon_512.png",
+            "/stou_seal_official.png", "/stou_logo_official.png",
             "/favicon.ico"
         ):
             a = _asset(route.lstrip("/"))

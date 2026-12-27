@@ -61,7 +61,7 @@
     bg.className = 'rg-bg';
     bg.innerHTML =
       '<form class="rg-card" autocomplete="off">' +
-      '<div class="rg-top"><b>Scholar · มสธ.</b><span>กรอกรหัสนักศึกษา/อีเมล และรหัสเข้าใช้ระบบ</span></div>' +
+      '<div class="rg-top"><b>STOU · มหาวิทยาลัยสุโขทัยธรรมาธิราช</b><span>กรอกรหัสนักศึกษา/อีเมล และรหัสเข้าใช้ระบบ</span></div>' +
       '<div class="rg-body">' +
       '<label class="rg-lbl">รหัสนักศึกษา หรือ อีเมล</label>' +
       '<input type="text" id="rgStudent" placeholder="เช่น รหัสนักศึกษา@stou.ac.th" value="' + getStudent().replace(/"/g, '&quot;') + '" required>' +
