@@ -201,17 +201,19 @@ class _ChatScreenState extends State<ChatScreen> {
 
     _msgCtrl.clear();
     FocusScope.of(context).unfocus();
+    // เก็บประวัติก่อนเพิ่มข้อความใหม่ เพื่อไม่ให้ส่งคำถามซ้ำสองรอบเข้า API
+    final priorHistory = _messages
+        .where((m) => m['streaming'] != true)
+        .map((m) => {'role': m['role'] as String, 'content': m['content'] as String})
+        .toList();
+    final hist = priorHistory.length > 8 ? priorHistory.sublist(priorHistory.length - 8) : priorHistory;
+
     setState(() {
       _messages.add({'role': 'user', 'content': text});
       _isBusy = true;
     });
     _scrollToBottom();
 
-    final history = _messages
-        .map((m) => {'role': m['role'] as String, 'content': m['content'] as String})
-        .toList();
-
-    final hist = history.length > 8 ? history.sublist(history.length - 8) : history;
     Map<String, dynamic>? live; // บับเบิลคำตอบที่กำลัง stream อยู่
     Map<String, dynamic> resp = {'error': 'ไม่มีคำตอบ', 'kind': 'server'};
 

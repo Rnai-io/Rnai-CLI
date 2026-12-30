@@ -22,6 +22,7 @@ class ApiService {
   String _baseUrl = defaultUrl;
   String _accessCode = '';
   ServerState _state = ServerState.offline;
+  bool _streamSupported = true;
 
   String get baseUrl => _baseUrl;
   String get accessCode => _accessCode;
@@ -118,6 +119,11 @@ class ApiService {
     String sessionId = 'mobile-default',
     List<Map<String, String>> history = const [],
   }) async* {
+    if (!_streamSupported) {
+      final r = await sendScholarChat(message, sessionId: sessionId, history: history);
+      yield r.containsKey('error') ? {'type': 'error', ...r} : {'type': 'done', ...r};
+      return;
+    }
     final client = http.Client();
     try {
       final req = http.Request('POST', Uri.parse('$_baseUrl/api/scholar/chat/stream'))
@@ -133,6 +139,7 @@ class ApiService {
       }
 
       if (res.statusCode == 404) {
+        _streamSupported = false;
         final r = await sendScholarChat(message, sessionId: sessionId, history: history);
         yield r.containsKey('error') ? {'type': 'error', ...r} : {'type': 'done', ...r};
         return;

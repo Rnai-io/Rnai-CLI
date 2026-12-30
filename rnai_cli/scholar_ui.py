@@ -241,9 +241,11 @@ MAX_TOOL_ROUNDS = 3
 #   • groq                : ใช้ Groq API อย่างเดียว
 #   • ollama              : ใช้ Ollama ในเครื่องอย่างเดียว (ออฟไลน์ 100%)
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_GEMINI_BACKUP_MODEL = "gemini-3.1-flash-lite"
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+_CLOUD_HTTP = httpx.Client(timeout=45.0)
 
 # ── ความยาวคำตอบและบริบท ───────────────────────────────────────────────────
 # • Ollama บน CPU-only ช้ากว่า (~3.8 โทเค็น/วินาที) แต่ 700 โทเค็นสั้นเกินไปจนตัดกลางลิงก์ Markdown
@@ -266,6 +268,15 @@ def _gemini_api_key() -> str:
 
 def _gemini_model() -> str:
     return (os.environ.get("GEMINI_MODEL") or config.get("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL).strip()
+
+
+def _gemini_backup_model() -> str:
+    return (os.environ.get("GEMINI_BACKUP_MODEL") or config.get("GEMINI_BACKUP_MODEL") or DEFAULT_GEMINI_BACKUP_MODEL).strip()
+
+
+def _gemini_reasoning_effort() -> str:
+    val = (os.environ.get("GEMINI_REASONING_EFFORT") or config.get("GEMINI_REASONING_EFFORT") or "low").strip().lower()
+    return val if val in ("none", "low", "medium", "high") else "low"
 
 
 def _gemini_base_url() -> str:
@@ -351,6 +362,23 @@ def _to_openai_messages(msgs: list, keep_extra_content: bool = False) -> list:
     return out
 
 
+def _compact_msgs_for_tpm(msgs: list, max_tool_chars: int = 1800, max_hist: int = 6) -> list:
+    """บีบอัดประวัติและผลลัพธ์เครื่องมือให้ปลอดภัยใต้เพดาน 8,000 TPM ของ Groq"""
+    out = []
+    for idx, m in enumerate(msgs):
+        role = m.get("role")
+        if role == "tool":
+            c = m.get("content") or ""
+            if len(c) > max_tool_chars:
+                c = c[:max_tool_chars] + "\n...(ตัดทอนเพื่อความกระชับ)"
+            out.append({**m, "content": c})
+        elif role in ("user", "assistant") and idx > 0 and idx < len(msgs) - max_hist:
+            continue
+        else:
+            out.append(m)
+    return out
+
+
 def _openai_compat_chat(
     provider_label: str,
     base_url: str,
@@ -360,6 +388,8 @@ def _openai_compat_chat(
     tools: list | None = None,
     max_tokens: int = _CLOUD_MAX_TOKENS,
     keep_extra_content: bool = False,
+    reasoning_effort: str | None = None,
+    retries_on_503: int = 0,
 ) -> dict:
     """เรียก OpenAI-compatible API (Gemini / Groq) คืน {content, tool_calls}"""
     if not api_key:
@@ -370,6 +400,8 @@ def _openai_compat_chat(
         "max_tokens": max_tokens,
         "temperature": 0.35,
     }
+    if reasoning_effort:
+        payload["reasoning_effort"] = reasoning_effort
     if tools:
         payload["tools"] = tools
         payload["tool_choice"] = "auto"
@@ -377,9 +409,17 @@ def _openai_compat_chat(
         "Content-Type": "application/json",
         "Authorization": f"Bearer {api_key}",
     }
-    r = httpx.post(f"{base_url}/chat/completions", json=payload, headers=headers, timeout=60)
-    if r.status_code >= 400:
-        raise RuntimeError(f"{provider_label} API error HTTP {r.status_code}: {r.text[:240]}")
+    r = None
+    for attempt in range(retries_on_503 + 1):
+        r = _CLOUD_HTTP.post(f"{base_url}/chat/completions", json=payload, headers=headers, timeout=35.0)
+        if r.status_code in (429, 502, 503, 504) and attempt < retries_on_503:
+            time.sleep(0.45)
+            continue
+        break
+    if r is None or r.status_code >= 400:
+        code = r.status_code if r is not None else 0
+        txt = r.text[:240] if r is not None else "no response"
+        raise RuntimeError(f"{provider_label} API error HTTP {code}: {txt}")
     data = r.json()
     choice = (data.get("choices") or [{}])[0]
     msg = choice.get("message") or {}
@@ -401,17 +441,24 @@ def _openai_compat_chat(
     return {"content": _clean_truncated_markdown(content, truncated), "tool_calls": calls}
 
 
-def _gemini_chat(msgs: list, tools: list | None = None, max_tokens: int = _CLOUD_MAX_TOKENS) -> dict:
+def _gemini_chat(
+    msgs: list,
+    tools: list | None = None,
+    max_tokens: int = _CLOUD_MAX_TOKENS,
+    model_override: str | None = None,
+) -> dict:
     return _openai_compat_chat(
-        "Gemini", _gemini_base_url(), _gemini_api_key(), _gemini_model(),
+        "Gemini", _gemini_base_url(), _gemini_api_key(), model_override or _gemini_model(),
         msgs, tools=tools, max_tokens=max_tokens, keep_extra_content=True,
+        reasoning_effort=_gemini_reasoning_effort(), retries_on_503=1,
     )
 
 
 def _groq_chat(msgs: list, tools: list | None = None, max_tokens: int = _CLOUD_MAX_TOKENS) -> dict:
+    compact = _compact_msgs_for_tpm(msgs)
     return _openai_compat_chat(
         "Groq", _groq_base_url(), _groq_api_key(), _groq_model(),
-        msgs, tools=tools, max_tokens=max_tokens, keep_extra_content=False,
+        compact, tools=tools, max_tokens=min(max_tokens, 1600), keep_extra_content=False,
     )
 
 
@@ -459,10 +506,14 @@ def _call_llm(msgs: list, tools: list | None = None) -> tuple[dict, str, str, bo
     if mode == "groq":
         return _groq_chat(msgs, tools=tools), "groq", _groq_model(), False, ""
 
-    # mode == "auto" (3-tier Hybrid Cascade: Gemini → Groq → Ollama)
+    # mode == "auto" (4-tier Fast Hybrid Cascade: Gemini Primary → Gemini Backup → Groq → Ollama)
     chain: list[tuple[str, str, object]] = []
     if _gemini_api_key():
-        chain.append(("gemini", _gemini_model(), _gemini_chat))
+        primary = _gemini_model()
+        backup = _gemini_backup_model()
+        chain.append(("gemini", primary, _gemini_chat))
+        if backup and backup != primary:
+            chain.append(("gemini-backup", backup, lambda m, tools=None, b=backup: _gemini_chat(m, tools=tools, model_override=b)))
     if _groq_api_key():
         chain.append(("groq", _groq_model(), _groq_chat))
     chain.append(("ollama", _model_name(), _ollama_chat))
@@ -518,7 +569,11 @@ def run_turn(text: str, session_id: str, history_msgs: list | None = None) -> di
     schemas = stools.tool_schemas()
 
     msgs = [{"role": "system", "content": scholar_system_prompt() + _BREVITY + "\n\n/no_think"}]
-    msgs.extend(history_msgs or [])
+    clean_hist = list(history_msgs or [])
+    # กันกรณีแอปส่งข้อความล่าสุดซ้ำเข้ามาทั้งใน history และ message
+    while clean_hist and clean_hist[-1].get("role") == "user" and (clean_hist[-1].get("content") or "").strip() == text.strip():
+        clean_hist.pop()
+    msgs.extend(clean_hist)
     msgs.append({"role": "user", "content": text})
 
     trace: list = []
@@ -573,6 +628,21 @@ def run_turn(text: str, session_id: str, history_msgs: list | None = None) -> di
             fallback_used = True
             fallback_reason = fb_err
         reply = resp.get("content") or reply
+
+    # กันกรณีโมเดลคืนข้อความว่างหลังเรียกเครื่องมือ: บังคับสรุปผลแบบไม่ใช้เครื่องมืออีก 1 ครั้ง
+    if not (reply or "").strip():
+        msgs.append({
+            "role": "user",
+            "content": "กรุณาสรุปคำตอบเป็นภาษาไทยที่ชัดเจน กระชับ จากข้อมูลที่ค้นได้ข้างต้น (ห้ามส่งข้อความว่าง)",
+        })
+        try:
+            resp2, used_provider, used_model, fb2, fb_err2 = _call_llm(msgs, tools=None)
+            if fb2:
+                fallback_used = True
+                fallback_reason = fb_err2
+            reply = (resp2.get("content") or "").strip()
+        except Exception:
+            pass
 
     out = {
         "reply": reply or "(ไม่มีคำตอบ)",
