@@ -54,7 +54,7 @@ class _GuideScreenState extends State<GuideScreen> {
 
   int _countIn(String cat) => _guide.search('', category: cat).length;
 
-  // เลือกหมวดจากรายการแนวตั้ง — เห็นครบทั้ง 13 หมวด ไม่ต้องเลื่อนแนวนอน
+  // เลือกหมวดจากรายการแนวตั้ง — เห็นครบทุกหมวด ไม่ต้องเลื่อนแนวนอน
   void _pickCategory() {
     final cats = _guide.categories;
     showModalBottomSheet(
@@ -107,7 +107,7 @@ class _GuideScreenState extends State<GuideScreen> {
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text('เลือกหมวดคู่มือ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               ),
-              tile('', 'ทุกหมวด', _guide.totalDocs),
+              tile('', 'ทุกหมวด (${cats.length} หมวด)', _guide.totalDocs),
               const Divider(),
               ...cats.map((c) => tile(c, c, _countIn(c))),
             ],
@@ -156,7 +156,9 @@ class _GuideScreenState extends State<GuideScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        _selectedCategory.isEmpty ? 'ทุกหมวด (13 หมวด)' : _selectedCategory,
+                        _selectedCategory.isEmpty
+                            ? 'ทุกหมวด (${_guide.categories.length} หมวด)'
+                            : _selectedCategory,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
