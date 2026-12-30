@@ -4,8 +4,19 @@
 (function () {
   var KEY = 'rnaiAccessCode';
   var STU_KEY = 'rnaiStudentId';
+  var DEV_KEY = 'rnaiDeviceId';
   function getCode() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function getStudent() { try { return localStorage.getItem(STU_KEY) || ''; } catch (e) { return ''; } }
+  function getDevice() {
+    try {
+      var d = localStorage.getItem(DEV_KEY);
+      if (!d) {
+        d = 'web-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem(DEV_KEY, d);
+      }
+      return d;
+    } catch (e) { return 'web-anon'; }
+  }
   function setCode(c) {
     try { localStorage.setItem(KEY, c); } catch (e) {}
     document.cookie = 'rnai_code=' + encodeURIComponent(c) + '; path=/; max-age=31536000; SameSite=Lax' +
@@ -16,6 +27,11 @@
     document.cookie = 'rnai_student=' + encodeURIComponent(s) + '; path=/; max-age=31536000; SameSite=Lax' +
       (location.protocol === 'https:' ? '; Secure' : '');
   }
+  // ตั้ง cookie device_id ไว้สำหรับโหมดผู้เยี่ยมชมไม่ให้ประวัติปนกัน
+  try {
+    document.cookie = 'rnai_device=' + encodeURIComponent(getDevice()) + '; path=/; max-age=31536000; SameSite=Lax' +
+      (location.protocol === 'https:' ? '; Secure' : '');
+  } catch (e) {}
 
   var nativeFetch = window.fetch.bind(window);
   var gateOpen = false;
@@ -24,10 +40,12 @@
     var url = typeof input === 'string' ? input : (input && input.url) || '';
     var code = getCode();
     var stu = getStudent();
-    if ((code || stu) && !/^https?:\/\//i.test(url)) {
+    var dev = getDevice();
+    if (!/^https?:\/\//i.test(url)) {
       var h = new Headers(init.headers || (typeof input !== 'string' && input.headers) || {});
       if (code) h.set('X-Access-Code', code);
       if (stu) h.set('X-Student-Id', stu);
+      if (dev) h.set('X-Device-Id', dev);
       init.headers = h;
     }
     return nativeFetch(input, init).then(function (res) {

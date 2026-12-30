@@ -35,13 +35,36 @@ HIST_DIR = _resolve_hist_dir()
 DEFAULT_WORKSPACE_DIR = _resolve_workspace_dir()
 
 
-def _path(session_id: str) -> Path:
-    base = HIST_DIR
+def _safe_id(raw: str, default: str = "default") -> str:
+    """ทำความสะอาด session_id / user_id ให้ปลอดภัยต่อระบบไฟล์ (ป้องกัน path traversal)"""
+    s = (raw or "").strip()
+    s = re.sub(r"[^a-zA-Z0-9._@ก-๛-]+", "_", s).strip("._-")
+    s = s.replace("..", "_")
+    return s[:64] or default
+
+
+def _user_hist_dir(user_id: str = "") -> Path:
+    uid = (user_id or "").strip()
+    if not uid:
+        return HIST_DIR
+    safe_u = _safe_id(uid.lower(), "guest")
+    try:
+        p = Path.home() / ".rnai" / "users" / safe_u / "history"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+    except (PermissionError, OSError):
+        p = Path(__file__).resolve().parent.parent / ".rnai" / "users" / safe_u / "history"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+
+def _path(session_id: str, user_id: str = "") -> Path:
+    base = _user_hist_dir(user_id)
     try:
         base.mkdir(parents=True, exist_ok=True)
     except (PermissionError, OSError):
         base = _resolve_hist_dir()
-    return base / f"{session_id}.json"
+    return base / f"{_safe_id(session_id, 'session')}.json"
 
 
 def _safe_slug(text: str) -> str:
@@ -177,6 +200,7 @@ def new_session(
     create_folder: bool = True,
     create_memory: bool = True,
     session_id: str = "",
+    user_id: str = "",
 ) -> str:
     try:
         HIST_DIR.mkdir(parents=True, exist_ok=True)
@@ -211,6 +235,7 @@ def new_session(
 
     data = {
         "id": sid,
+        "user_id": (user_id or "").strip(),
         "title": title_clean,
         "model": model,
         "intent": (intent or "").strip(),
@@ -222,7 +247,7 @@ def new_session(
         "updated": time.time(),
         "messages": [],
     }
-    _path(sid).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    _path(sid, user_id=user_id).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
     if create_memory and (calc_memory_path or folder_clean):
         sync_memory_file(sid)
@@ -266,8 +291,8 @@ def create_session_with_intent(
     }
 
 
-def load(session_id: str) -> dict | None:
-    p = _path(session_id)
+def load(session_id: str, user_id: str = "") -> dict | None:
+    p = _path(session_id, user_id=user_id)
     if not p.exists():
         return None
     try:
@@ -276,28 +301,31 @@ def load(session_id: str) -> dict | None:
         return None
 
 
-def append(session_id: str, role: str, content: str, model: str = "") -> None:
-    data = load(session_id)
+def append(session_id: str, role: str, content: str, model: str = "", user_id: str = "") -> None:
+    data = load(session_id, user_id=user_id)
     if not data:
         return
     data["messages"].append({"role": role, "content": content,
                              "model": model, "ts": time.time()})
     data["updated"] = time.time()
-    _path(session_id).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    _path(session_id, user_id=user_id).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     
-    # อัปเดต Memory.md ทุกครั้งที่มีการสนทนาตามความต้องการของผู้ใช้
-    try:
-        sync_memory_file(session_id)
-    except Exception:
-        pass
+    # อัปเดต Memory.md เฉพาะเมื่อเป็นเซสชันโปรเจกต์ในพื้นที่เครื่องหลัก (ไม่เกี่ยวกับผู้ใช้แยกคน)
+    if not user_id:
+        try:
+            sync_memory_file(session_id)
+        except Exception:
+            pass
 
 
-def list_sessions(limit: int = 50) -> list[dict]:
-    hist_dir = HIST_DIR
+def list_sessions(limit: int = 50, user_id: str = "") -> list[dict]:
+    hist_dir = _user_hist_dir(user_id)
     try:
         if not hist_dir.exists():
             return []
     except (PermissionError, OSError):
+        if user_id:
+            return []
         hist_dir = _resolve_hist_dir()
         if not hist_dir.exists():
             return []
@@ -363,10 +391,26 @@ def get_memory_content(session_id: str) -> dict:
         return {"ok": False, "error": str(e), "path": str(p)}
 
 
-def delete(session_id: str) -> bool:
-    p = _path(session_id)
+def delete(session_id: str, user_id: str = "") -> bool:
+    p = _path(session_id, user_id=user_id)
     if p.exists():
         p.unlink()
         return True
     return False
+
+
+def delete_all_for_user(user_id: str) -> int:
+    """ลบประวัติบทสนทนาทั้งหมดของผู้ใช้คนนี้"""
+    if not (user_id or "").strip():
+        return 0
+    hist_dir = _user_hist_dir(user_id)
+    removed = 0
+    if hist_dir.exists():
+        for p in hist_dir.glob("*.json"):
+            try:
+                p.unlink()
+                removed += 1
+            except Exception:
+                pass
+    return removed
 

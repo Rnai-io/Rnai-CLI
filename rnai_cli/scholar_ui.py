@@ -118,13 +118,25 @@ DEFAULT_SCHOLAR_PROJECTS = [
 ]
 
 
-def _projects_file() -> Path:
+def _normalize_user_key(raw: str) -> str:
+    """แปลงรหัสนักศึกษา / ชื่อผู้ใช้ ให้เป็นคีย์โฟลเดอร์ที่ปลอดภัยและเป็นมาตรฐานเดียวกันข้ามเครื่อง"""
+    import re
+    s = (raw or "").strip().lower()
+    if not s:
+        return ""
+    s = re.sub(r"[^a-z0-9._@ก-๛-]+", "_", s).strip("._-").replace("..", "_")
+    return s[:64]
+
+
+def _projects_file(user_key: str = "") -> Path:
+    uk = _normalize_user_key(user_key)
     try:
-        p = Path.home() / ".rnai" / "scholar_projects.json"
+        p = (Path.home() / ".rnai" / "users" / uk / "projects.json") if uk else (Path.home() / ".rnai" / "scholar_projects.json")
         p.parent.mkdir(parents=True, exist_ok=True)
         return p
     except (PermissionError, OSError):
-        p = Path(__file__).resolve().parent.parent / ".rnai" / "scholar_projects.json"
+        base = Path(__file__).resolve().parent.parent / ".rnai"
+        p = (base / "users" / uk / "projects.json") if uk else (base / "scholar_projects.json")
         p.parent.mkdir(parents=True, exist_ok=True)
         return p
 
@@ -194,8 +206,8 @@ def _read_access_log_summary(limit: int = 100) -> dict:
     }
 
 
-def _load_custom_projects() -> list[dict]:
-    pf = _projects_file()
+def _load_custom_projects(user_key: str = "") -> list[dict]:
+    pf = _projects_file(user_key)
     if pf.exists():
         try:
             return json.loads(pf.read_text(encoding="utf-8"))
@@ -204,8 +216,8 @@ def _load_custom_projects() -> list[dict]:
     return []
 
 
-def _create_custom_project(data: dict) -> dict:
-    projects = _load_custom_projects()
+def _create_custom_project(data: dict, user_key: str = "") -> dict:
+    projects = _load_custom_projects(user_key)
     title = (data.get("title") or "โครงการวิจัยใหม่").strip()
     slug = history._safe_slug(title)
     new_proj = {
@@ -223,10 +235,34 @@ def _create_custom_project(data: dict) -> dict:
     }
     projects.append(new_proj)
     try:
-        _projects_file().write_text(json.dumps(projects, ensure_ascii=False, indent=2), encoding="utf-8")
+        _projects_file(user_key).write_text(json.dumps(projects, ensure_ascii=False, indent=2), encoding="utf-8")
     except Exception:
         pass
     return {"ok": True, "project": new_proj}
+
+
+def _delete_user_all_data(user_key: str) -> dict:
+    """ลบข้อมูลทั้งหมดของผู้ใช้คนนี้ (ประวัติแชท + Shortlist + โครงการ)"""
+    uk = _normalize_user_key(user_key)
+    if not uk:
+        return {"ok": False, "error": "missing user_key"}
+    removed_sessions = history.delete_all_for_user(uk)
+    removed_shortlist = stools.clear_shortlist(user_key=uk)
+    pf = _projects_file(uk)
+    removed_projects = False
+    if pf.exists():
+        try:
+            pf.unlink()
+            removed_projects = True
+        except Exception:
+            pass
+    return {
+        "ok": True,
+        "user_key": uk,
+        "removed_sessions": removed_sessions,
+        "removed_shortlist": removed_shortlist,
+        "removed_projects": removed_projects,
+    }
 
 
 # จำนวนรอบที่ยอมให้โมเดลเรียกเครื่องมือแล้ววนกลับมาคิดต่อในหนึ่งเทิร์น
@@ -686,6 +722,31 @@ class ScholarHandler(BaseHTTPRequestHandler):
     def _sid(self) -> str:
         return self.headers.get("X-Session-ID", "").strip() or "default"
 
+    def _user_identity(self, req: dict | None = None) -> tuple[str, str]:
+        """คืน (raw_student_id, safe_user_key) แยกข้อมูลรายคน:
+        1) รหัสนักศึกษา/ชื่อผู้ใช้ (ย้ายเครื่องแล้วประวัติตามไปด้วยได้)
+        2) โหมดผู้เยี่ยมชม: แยกตาม X-Device-Id หรือ session เพื่อไม่ให้ปนกับคนอื่น"""
+        raw_stu = (
+            (req.get("student_id") if isinstance(req, dict) else "")
+            or self.headers.get("X-Student-Id", "")
+            or _cookie(self.headers.get("Cookie", ""), "rnai_student")
+        ).strip()
+        if raw_stu:
+            uk = _normalize_user_key(raw_stu)
+            if uk:
+                return raw_stu, uk
+        dev_id = (
+            (req.get("device_id") if isinstance(req, dict) else "")
+            or self.headers.get("X-Device-Id", "")
+            or _cookie(self.headers.get("Cookie", ""), "rnai_device")
+        ).strip()
+        if dev_id:
+            uk = _normalize_user_key(f"guest_{dev_id}")
+            if uk:
+                return "", uk
+        sid = self._sid()
+        return "", _normalize_user_key(f"guest_{sid}") or "guest_default"
+
     def _json(self, obj: dict, code: int = 200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
@@ -792,6 +853,7 @@ class ScholarHandler(BaseHTTPRequestHandler):
             archive = stools.load_archive()
             kb = ogs_tools.load_knowledge_base()
             categories = ogs_tools.list_guide_categories()
+            raw_stu, uk = self._user_identity()
             return self._json({
                 "model": _active_model_display(),
                 "provider": _provider_mode(),
@@ -803,11 +865,13 @@ class ScholarHandler(BaseHTTPRequestHandler):
                 "archive_size": len(archive),
                 "guide_docs_count": len(kb),
                 "guide_categories_count": len(categories),
-                "shortlist_count": len(stools.load_shortlist()),
+                "shortlist_count": len(stools.load_shortlist(user_key=uk)),
                 "archive_ready": bool(archive),
                 "guide_ready": bool(kb),
                 "auth_required": bool(_ACCESS_CODE),
                 "authorized": self._code_ok(),
+                "student_id": raw_stu,
+                "user_key": uk,
             })
 
         if route == "/api/scholar/guide/categories":
@@ -830,24 +894,30 @@ class ScholarHandler(BaseHTTPRequestHandler):
 
         if route == "/api/scholar/shortlist":
             q = parse_qs(urlparse(self.path).query)
+            _, uk = self._user_identity()
+            sid = self._sid()
+            stools.set_session_user(sid, uk)
             return self._json(stools.execute_dict(
-                "get_shortlist", {"tag": (q.get("tag") or [""])[0]}, session_id=self._sid()))
+                "get_shortlist", {"tag": (q.get("tag") or [""])[0]}, session_id=sid))
 
         if route == "/api/scholar/stats":
             return self._json(stools.stats())
 
         if route == "/api/scholar/sessions":
-            return self._json(history.list_sessions())
+            _, uk = self._user_identity()
+            return self._json(history.list_sessions(user_id=uk))
 
         if route.startswith("/api/scholar/sessions/"):
+            _, uk = self._user_identity()
             sid = route[len("/api/scholar/sessions/"):].strip("/")
-            d = history.load(sid)
+            d = history.load(sid, user_id=uk)
             return self._json(d if d else {"error": "not found"}, 200 if d else 404)
 
         if route == "/api/scholar/projects":
+            _, uk = self._user_identity()
             return self._json({
                 "standard": DEFAULT_SCHOLAR_PROJECTS,
-                "custom": _load_custom_projects(),
+                "custom": _load_custom_projects(user_key=uk),
             })
 
         if route == "/api/scholar/access-log":
@@ -861,9 +931,13 @@ class ScholarHandler(BaseHTTPRequestHandler):
         route = self._route()
         if route is None:
             return
+        if route == "/api/scholar/user/data":
+            _, uk = self._user_identity()
+            return self._json(_delete_user_all_data(uk))
         if route.startswith("/api/scholar/sessions/"):
+            _, uk = self._user_identity()
             sid = route[len("/api/scholar/sessions/"):].strip("/")
-            ok = history.delete(sid)
+            ok = history.delete(sid, user_id=uk)
             return self._json({"ok": ok})
         return self._json({"error": "not found"}, 404)
 
@@ -898,11 +972,14 @@ class ScholarHandler(BaseHTTPRequestHandler):
 
             if route == "/api/scholar/shortlist":
                 req = self._body()
+                _, uk = self._user_identity(req)
+                sid = self._sid()
+                stools.set_session_user(sid, uk)
                 return self._json(stools.execute_dict("save_to_shortlist", {
                     "record_id": (req.get("record_id") or "").strip(),
                     "note": req.get("note") or "",
                     "tag": req.get("tag") or "",
-                }, session_id=self._sid()))
+                }, session_id=sid))
 
             if route == "/api/scholar/citation":
                 req = self._body()
@@ -925,6 +1002,7 @@ class ScholarHandler(BaseHTTPRequestHandler):
 
             if route == "/api/scholar/sessions/new":
                 req = self._body()
+                _, uk = self._user_identity(req)
                 title = (req.get("title") or "สนทนาใหม่").strip()
                 proj_name = (req.get("project_name") or "").strip()
                 intent_text = f"โปรเจกต์: {proj_name}" if proj_name else ""
@@ -934,12 +1012,14 @@ class ScholarHandler(BaseHTTPRequestHandler):
                     intent=intent_text,
                     create_folder=False,
                     create_memory=False,
+                    user_id=uk,
                 )
-                return self._json({"ok": True, "id": sid, "title": title})
+                return self._json({"ok": True, "id": sid, "title": title, "user_key": uk})
 
             if route == "/api/scholar/projects/new":
                 req = self._body()
-                return self._json(_create_custom_project(req))
+                _, uk = self._user_identity(req)
+                return self._json(_create_custom_project(req, user_key=uk))
 
             if route == "/api/scholar/access-log":
                 req = self._body()
@@ -968,20 +1048,16 @@ class ScholarHandler(BaseHTTPRequestHandler):
                 if not text:
                     return self._json({"error": "ข้อความว่าง"}, 400)
                 sid = self._sid()
-                student_id = (
-                    req.get("student_id")
-                    or self.headers.get("X-Student-Id", "")
-                    or _cookie(self.headers.get("Cookie", ""), "rnai_student")
-                ).strip()
-                if student_id:
-                    _record_student_access(
-                        student_id=student_id,
-                        event="chat",
-                        client=(req.get("client") or ("mobile" if sid.startswith("mobile") else "web")),
-                        ip=self._client_key(),
-                        session_id=sid,
-                        detail=text[:80],
-                    )
+                student_id, uk = self._user_identity(req)
+                stools.set_session_user(sid, uk)
+                _record_student_access(
+                    student_id=student_id or uk,
+                    event="chat",
+                    client=(req.get("client") or ("mobile" if sid.startswith("mob") else "web")),
+                    ip=self._client_key(),
+                    session_id=sid,
+                    detail=text[:80],
+                )
                 t0 = time.time()
                 try:
                     out = run_turn(text, sid, req.get("history") or [])
@@ -992,11 +1068,12 @@ class ScholarHandler(BaseHTTPRequestHandler):
                         "detail": str(e),
                     }, 503)
                 out["elapsed"] = time.time() - t0
+                out["user_key"] = uk
                 used_model = out.get("model") or _active_model_display()
 
-                # บันทึกลง history อัตโนมัติ เพื่อให้ปรากฏใน Recent ทันที
+                # บันทึกลง history แยกรายคน (ย้ายเครื่องแล้วประวัติตามไปด้วยได้เมื่อใช้รหัส น.ศ. เดียวกัน)
                 try:
-                    rec = history.load(sid)
+                    rec = history.load(sid, user_id=uk)
                     if not rec:
                         first_title = text.split("\n")[0][:45].strip() or "สนทนาใหม่"
                         history.new_session(
@@ -1005,9 +1082,10 @@ class ScholarHandler(BaseHTTPRequestHandler):
                             session_id=sid,
                             create_folder=False,
                             create_memory=False,
+                            user_id=uk,
                         )
-                    history.append(sid, "user", text)
-                    history.append(sid, "assistant", out.get("reply", ""), model=used_model)
+                    history.append(sid, "user", text, user_id=uk)
+                    history.append(sid, "assistant", out.get("reply", ""), model=used_model, user_id=uk)
                 except Exception:
                     pass
 

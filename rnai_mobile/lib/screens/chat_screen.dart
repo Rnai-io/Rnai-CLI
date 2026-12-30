@@ -34,6 +34,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final SpeechToText _speech = SpeechToText();
 
   final List<Map<String, dynamic>> _messages = [];
+  String _sessionId = ApiService.generateSessionId();
   bool _isBusy = false;
   bool _speechReady = false;
   bool _isListening = false;
@@ -217,7 +218,7 @@ class _ChatScreenState extends State<ChatScreen> {
     Map<String, dynamic>? live; // บับเบิลคำตอบที่กำลัง stream อยู่
     Map<String, dynamic> resp = {'error': 'ไม่มีคำตอบ', 'kind': 'server'};
 
-    await for (final ev in widget.apiService.streamScholarChat(text, history: hist)) {
+    await for (final ev in widget.apiService.streamScholarChat(text, sessionId: _sessionId, history: hist)) {
       if (!mounted) return;
       final type = ev['type'];
       if (type == 'status' && live == null) {
@@ -420,7 +421,41 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _newChat() {
-    setState(() => _messages.clear());
+    _stopListening();
+    setState(() {
+      _messages.clear();
+      _sessionId = ApiService.generateSessionId();
+    });
+  }
+
+  Future<void> _openHistorySheet() async {
+    if (!widget.apiService.isOnline) {
+      _showVoiceNotice('กรุณาเชื่อมต่อเซิร์ฟเวอร์ (ใส่รหัสเข้าใช้ในตั้งค่า) เพื่อดูประวัติแชทที่ซิงค์ไว้');
+      return;
+    }
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => _SessionHistorySheet(
+        apiService: widget.apiService,
+        currentSessionId: _sessionId,
+        onSelect: (sid, messages) {
+          Navigator.pop(ctx);
+          setState(() {
+            _sessionId = sid;
+            _messages
+              ..clear()
+              ..addAll(messages);
+          });
+          _scrollToBottom();
+        },
+        onNewChat: () {
+          Navigator.pop(ctx);
+          _newChat();
+        },
+      ),
+    );
   }
 
   // ───────────────────────── UI ─────────────────────────
@@ -497,6 +532,19 @@ class _ChatScreenState extends State<ChatScreen> {
                   style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
             ),
           ],
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: _openHistorySheet,
+            icon: const Icon(Icons.history_rounded, size: 18),
+            label: Text(
+              widget.apiService.studentId.isNotEmpty
+                  ? 'ประวัติแชทของ ${widget.apiService.studentId} (ซิงค์ข้ามเครื่อง)'
+                  : 'เปิดประวัติแชทที่บันทึกไว้',
+            ),
+          ),
         ),
       ],
     );
@@ -661,6 +709,14 @@ class _ChatScreenState extends State<ChatScreen> {
             label: const Text('สนทนาใหม่'),
             onPressed: _newChat,
           ),
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: ActionChip(
+              avatar: Icon(Icons.history_rounded, size: 18, color: cs.primary),
+              label: const Text('ประวัติแชท'),
+              onPressed: _openHistorySheet,
+            ),
+          ),
           ..._suggestions.map((s) => Padding(
                 padding: const EdgeInsets.only(left: 8),
                 child: ActionChip(
@@ -807,6 +863,178 @@ class _ChatScreenState extends State<ChatScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// หน้าต่างแสดงประวัติบทสนทนาของนักศึกษา (ซิงค์ข้ามเครื่อง iPhone ↔ WebApp)
+class _SessionHistorySheet extends StatefulWidget {
+  final ApiService apiService;
+  final String currentSessionId;
+  final void Function(String sessionId, List<Map<String, dynamic>> messages) onSelect;
+  final VoidCallback onNewChat;
+
+  const _SessionHistorySheet({
+    required this.apiService,
+    required this.currentSessionId,
+    required this.onSelect,
+    required this.onNewChat,
+  });
+
+  @override
+  State<_SessionHistorySheet> createState() => _SessionHistorySheetState();
+}
+
+class _SessionHistorySheetState extends State<_SessionHistorySheet> {
+  List<Map<String, dynamic>> _sessions = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    final list = await widget.apiService.getSessions();
+    if (mounted) {
+      setState(() {
+        _sessions = list;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _openSession(String sid) async {
+    final data = await widget.apiService.loadSession(sid);
+    if (!mounted || data == null) return;
+    final rawMsgs = (data['messages'] as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .map((m) => <String, dynamic>{
+              'role': m['role']?.toString() ?? 'assistant',
+              'content': m['content']?.toString() ?? '',
+            })
+        .toList();
+    widget.onSelect(sid, rawMsgs);
+  }
+
+  Future<void> _deleteSession(String sid) async {
+    final ok = await widget.apiService.deleteSession(sid);
+    if (ok && mounted) {
+      setState(() => _sessions.removeWhere((s) => s['id'] == sid));
+    }
+  }
+
+  String _formatDate(dynamic ts) {
+    if (ts is! num || ts <= 0) return '';
+    final dt = DateTime.fromMillisecondsSinceEpoch((ts * 1000).round());
+    final d = dt.day.toString().padLeft(2, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    final h = dt.hour.toString().padLeft(2, '0');
+    final min = dt.minute.toString().padLeft(2, '0');
+    return '$d/$m $h:$min';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final stu = widget.apiService.studentId;
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.65,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+              child: Row(
+                children: [
+                  Icon(Icons.history_rounded, color: cs.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('ประวัติการสนทนา',
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                        Text(
+                          stu.isNotEmpty
+                              ? 'รหัสผู้ใช้: $stu (ซิงค์กับ WebApp)'
+                              : 'โหมดผู้เยี่ยมชม (เฉพาะเครื่องนี้ · ตั้งรหัส น.ศ. ในตั้งค่าเพื่อซิงค์)',
+                          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: widget.onNewChat,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('ใหม่'),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _sessions.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              'ยังไม่มีประวัติการสนทนาในบัญชีนี้\nเริ่มถามคำถามได้เลย ประวัติจะบันทึกแยกเฉพาะของท่าน',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: cs.onSurfaceVariant, height: 1.5),
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          itemCount: _sessions.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1, indent: 16),
+                          itemBuilder: (_, i) {
+                            final s = _sessions[i];
+                            final sid = s['id']?.toString() ?? '';
+                            final title = (s['title']?.toString() ?? '').trim();
+                            final count = s['count'] ?? 0;
+                            final isCurrent = sid == widget.currentSessionId;
+                            return ListTile(
+                              selected: isCurrent,
+                              leading: CircleAvatar(
+                                backgroundColor: isCurrent
+                                    ? cs.primary
+                                    : cs.primary.withValues(alpha: 0.12),
+                                foregroundColor: isCurrent ? Colors.white : cs.primary,
+                                child: Icon(
+                                  sid.startsWith('mob-')
+                                      ? Icons.smartphone_rounded
+                                      : Icons.language_rounded,
+                                  size: 18,
+                                ),
+                              ),
+                              title: Text(
+                                title.isNotEmpty ? title : 'บทสนทนา',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text(
+                                '$count ข้อความ · ${_formatDate(s['updated'])}',
+                                style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                              ),
+                              trailing: IconButton(
+                                icon: Icon(Icons.delete_outline_rounded, size: 20, color: cs.error),
+                                tooltip: 'ลบประวัติ',
+                                onPressed: () => _deleteSession(sid),
+                              ),
+                              onTap: () => _openSession(sid),
+                            );
+                          },
+                        ),
+            ),
+          ],
+        ),
       ),
     );
   }

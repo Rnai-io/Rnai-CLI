@@ -14,21 +14,26 @@ class SettingsDialog extends StatefulWidget {
 
 class _SettingsDialogState extends State<SettingsDialog> {
   late final TextEditingController _urlCtrl;
+  late final TextEditingController _studentCtrl;
   late final TextEditingController _codeCtrl;
   bool _testing = false;
+  bool _deleting = false;
   bool _showCode = false;
   ServerState? _result;
+  String? _infoMessage;
 
   @override
   void initState() {
     super.initState();
     _urlCtrl = TextEditingController(text: widget.apiService.baseUrl);
+    _studentCtrl = TextEditingController(text: widget.apiService.studentId);
     _codeCtrl = TextEditingController(text: widget.apiService.accessCode);
   }
 
   @override
   void dispose() {
     _urlCtrl.dispose();
+    _studentCtrl.dispose();
     _codeCtrl.dispose();
     super.dispose();
   }
@@ -37,14 +42,52 @@ class _SettingsDialogState extends State<SettingsDialog> {
     setState(() {
       _testing = true;
       _result = null;
+      _infoMessage = null;
     });
     await widget.apiService.setBaseUrl(_urlCtrl.text);
+    await widget.apiService.setStudentId(_studentCtrl.text);
     await widget.apiService.setAccessCode(_codeCtrl.text);
     final state = await widget.apiService.checkStatus();
     if (mounted) {
       setState(() {
         _testing = false;
         _result = state;
+      });
+    }
+  }
+
+  Future<void> _confirmDeleteAllData() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('ยืนยันการลบข้อมูลทั้งหมด'),
+        content: Text(
+          widget.apiService.studentId.isNotEmpty
+              ? 'ต้องการลบประวัติแชท รายการอ่าน และโครงการทั้งหมดของ "${widget.apiService.studentId}" บนเซิร์ฟเวอร์หรือไม่?'
+              : 'ต้องการลบประวัติแชททั้งหมดของอุปกรณ์นี้บนเซิร์ฟเวอร์หรือไม่?',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ยกเลิก')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('ลบข้อมูลทั้งหมด'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() {
+      _deleting = true;
+      _infoMessage = null;
+    });
+    final done = await widget.apiService.deleteAllMyData();
+    if (mounted) {
+      setState(() {
+        _deleting = false;
+        _infoMessage = done
+            ? 'ลบประวัติข้อมูลของท่านบนเซิร์ฟเวอร์เรียบร้อยแล้ว'
+            : 'ไม่สามารถเชื่อมต่อเพื่อลบข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ต';
       });
     }
   }
@@ -134,6 +177,24 @@ class _SettingsDialogState extends State<SettingsDialog> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 16),
+            const Text('รหัสนักศึกษา / ชื่อผู้ใช้ (ซิงค์ประวัติข้ามเครื่อง)',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _studentCtrl,
+              autocorrect: false,
+              style: const TextStyle(fontSize: 15),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.badge_outlined),
+                hintText: 'เช่น 6712345678 (เว้นว่าง = ผู้เยี่ยมชม)',
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'กรอกรหัสเดียวกันทั้งบนมือถือและ WebApp เพื่อให้ประวัติแชทตามไปด้วยกัน (แยกข้อมูลเป็นรายบุคคล)',
+              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: 16),
             const Text('รหัสเข้าใช้', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
             const SizedBox(height: 8),
             TextField(
@@ -166,6 +227,11 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 label: const Text('บันทึกและทดสอบ'),
               ),
             ),
+            if (_infoMessage != null) ...[
+              Text(_infoMessage!,
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: cs.primary)),
+              const SizedBox(height: 10),
+            ],
             const Divider(height: 28),
             Wrap(
               spacing: 8,
@@ -185,6 +251,19 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   icon: const Icon(Icons.help_outline_rounded, size: 16),
                   label: const Text('ช่วยเหลือ / ติดต่อผู้พัฒนา', style: TextStyle(fontSize: 12.5)),
                   style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _deleting ? null : _confirmDeleteAllData,
+                  icon: _deleting
+                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Icon(Icons.delete_outline_rounded, size: 16, color: cs.error),
+                  label: Text('ลบประวัติข้อมูลของฉัน',
+                      style: TextStyle(fontSize: 12.5, color: cs.error)),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: cs.error.withValues(alpha: 0.45)),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     visualDensity: VisualDensity.compact,
                   ),

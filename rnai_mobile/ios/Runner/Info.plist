@@ -16,9 +16,11 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>STOU Helper</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsArbitraryLoads</key>
+		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
 	<key>CFBundlePackageType</key>

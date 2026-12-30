@@ -52,6 +52,32 @@ _MAX_SESSIONS = 200
 _allowlist: "OrderedDict[str, set]" = OrderedDict()   # session_id -> set(record_id)
 _turn_calls: "OrderedDict[str, int]" = OrderedDict()  # session_id -> จำนวนครั้งในเทิร์นนี้
 _turn_ids: "OrderedDict[str, str]" = OrderedDict()    # session_id -> turn_id
+_session_users: "OrderedDict[str, str]" = OrderedDict()  # session_id -> safe user_key
+
+
+def set_session_user(session_id: str, user_key: str) -> None:
+    if not user_key:
+        return
+    _session_users[session_id] = user_key
+    _session_users.move_to_end(session_id)
+    while len(_session_users) > _MAX_SESSIONS:
+        _session_users.popitem(last=False)
+
+
+def _shortlist_path(user_key: str = "") -> Path:
+    import re
+    uk = (user_key or "").strip()
+    if not uk:
+        return SHORTLIST_PATH
+    safe_u = re.sub(r"[^a-zA-Z0-9._@ก-๛-]+", "_", uk.lower()).strip("._-").replace("..", "_")[:64] or "guest"
+    try:
+        p = Path.home() / ".rnai" / "users" / safe_u / "shortlist.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return p
+    except (PermissionError, OSError):
+        p = Path(__file__).resolve().parent.parent / ".rnai" / "users" / safe_u / "shortlist.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return p
 
 
 class ToolDenied(Exception):
@@ -122,21 +148,33 @@ def load_archive() -> list:
     return [r for r in raw if all(r.get(f) not in (None, "") for f in _REQUIRED_FIELDS)]
 
 
-# ── รายการอ่าน ──────────────────────────────────────────────────────────────
-def load_shortlist() -> list:
-    if SHORTLIST_PATH.exists():
+# ── รายการอ่าน (แยกรายผู้ใช้ตาม user_key) ─────────────────────────────────
+def load_shortlist(user_key: str = "") -> list:
+    path = _shortlist_path(user_key)
+    if path.exists():
         try:
-            return json.loads(SHORTLIST_PATH.read_text(encoding="utf-8")).get("items", [])
+            return json.loads(path.read_text(encoding="utf-8")).get("items", [])
         except Exception:
             pass
     return []
 
 
-def save_shortlist(items: list) -> None:
-    STATE_DIR.mkdir(parents=True, exist_ok=True)
-    SHORTLIST_PATH.write_text(
+def save_shortlist(items: list, user_key: str = "") -> None:
+    path = _shortlist_path(user_key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
         json.dumps({"items": items}, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+
+
+def clear_shortlist(user_key: str = "") -> bool:
+    if not (user_key or "").strip():
+        return False
+    path = _shortlist_path(user_key)
+    if path.exists():
+        path.unlink()
+        return True
+    return False
 
 
 # ── log ─────────────────────────────────────────────────────────────────────
@@ -534,7 +572,8 @@ def save_to_shortlist(session_id: str, record_id: str, note: str = "", tag: str 
     archive = {r["record_id"]: r for r in load_archive()}
     if record_id not in archive:
         return {"error": "not_found", "record_id": record_id}
-    items = load_shortlist()
+    uk = _session_users.get(session_id, "")
+    items = load_shortlist(user_key=uk)
     if any(i["record_id"] == record_id for i in items):
         return {"status": "already_saved", "record_id": record_id, "total": len(items)}
     r = archive[record_id]
@@ -542,12 +581,13 @@ def save_to_shortlist(session_id: str, record_id: str, note: str = "", tag: str 
                   "author": r.get("author", ""), "year_be": r.get("year_be"),
                   "note": note, "tag": tag,
                   "saved_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
-    save_shortlist(items)
+    save_shortlist(items, user_key=uk)
     return {"status": "saved", "record_id": record_id, "total": len(items)}
 
 
 def get_shortlist(session_id: str, tag: str = "") -> dict:
-    items = load_shortlist()
+    uk = _session_users.get(session_id, "")
+    items = load_shortlist(user_key=uk)
     if tag:
         items = [i for i in items if i.get("tag") == tag]
     return {"items": items, "total": len(items)}
