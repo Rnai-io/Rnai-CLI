@@ -1,6 +1,8 @@
 // lib/screens/chat_screen.dart
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/guide_doc.dart';
 import '../models/scholar_record.dart';
@@ -29,9 +31,15 @@ class _ChatScreenState extends State<ChatScreen> {
   final ScrollController _scrollCtrl = ScrollController();
   final ArchiveService _archive = ArchiveService();
   final GuideService _guide = GuideService();
+  final SpeechToText _speech = SpeechToText();
 
   final List<Map<String, dynamic>> _messages = [];
   bool _isBusy = false;
+  bool _speechReady = false;
+  bool _isListening = false;
+  String? _speechLocaleId;
+  String _speechBaseText = '';
+  double _soundLevel = 0.0;
   static const _defaultStatus = 'กำลังส่งคำถาม…';
   String _status = _defaultStatus;
 
@@ -55,14 +63,139 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    _speech.stop();
     _msgCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
   }
 
+  Future<void> _toggleListening() async {
+    if (_isBusy) return;
+    HapticFeedback.lightImpact();
+
+    if (_isListening) {
+      await _stopListening();
+      return;
+    }
+
+    if (!_speechReady) {
+      final available = await _speech.initialize(
+        onStatus: (status) {
+          if (!mounted) return;
+          if (status == 'done' || status == 'notListening') {
+            setState(() {
+              _isListening = false;
+              _soundLevel = 0.0;
+            });
+          }
+        },
+        onError: (err) {
+          if (!mounted) return;
+          setState(() {
+            _isListening = false;
+            _soundLevel = 0.0;
+          });
+          final msg = err.errorMsg.toLowerCase();
+          if (msg.contains('permission') || msg.contains('denied')) {
+            _showVoiceNotice('กรุณาอนุญาตสิทธิ์ "ไมโครโฟน" และ "การรู้จำเสียงพูด" ในการตั้งค่าเครื่อง');
+          } else if (!msg.contains('no_match') && !msg.contains('timeout')) {
+            _showVoiceNotice('ไม่สามารถรับเสียงได้ชั่วคราว กรุณาลองใหม่อีกครั้ง');
+          }
+        },
+      );
+
+      if (!available) {
+        if (mounted) {
+          _showVoiceNotice('อุปกรณ์นี้ไม่รองรับการพิมพ์ด้วยเสียง หรือยังไม่ได้เปิดสิทธิ์ไมโครโฟนในการตั้งค่า');
+        }
+        return;
+      }
+
+      _speechReady = true;
+      try {
+        final locales = await _speech.locales();
+        final thai = locales.where((l) => l.localeId.toLowerCase().startsWith('th')).toList();
+        if (thai.isNotEmpty) {
+          _speechLocaleId = thai.first.localeId;
+        } else {
+          final sys = await _speech.systemLocale();
+          _speechLocaleId = sys?.localeId;
+        }
+      } catch (_) {
+        _speechLocaleId = 'th_TH';
+      }
+    }
+
+    _speechBaseText = _msgCtrl.text.trim();
+    setState(() {
+      _isListening = true;
+      _soundLevel = 0.0;
+    });
+
+    await _speech.listen(
+      listenOptions: SpeechListenOptions(
+        localeId: _speechLocaleId ?? 'th_TH',
+        listenFor: const Duration(seconds: 60),
+        pauseFor: const Duration(seconds: 4),
+        partialResults: true,
+        cancelOnError: false,
+        listenMode: ListenMode.dictation,
+      ),
+      onSoundLevelChange: (level) {
+        if (!mounted || !_isListening) return;
+        setState(() => _soundLevel = level.clamp(0.0, 10.0));
+      },
+      onResult: (result) {
+        if (!mounted) return;
+        final spoken = result.recognizedWords.trim();
+        final combined = _speechBaseText.isEmpty
+            ? spoken
+            : (spoken.isEmpty ? _speechBaseText : '$_speechBaseText $spoken');
+        _msgCtrl.value = TextEditingValue(
+          text: combined,
+          selection: TextSelection.collapsed(offset: combined.length),
+        );
+        if (result.finalResult) {
+          setState(() {
+            _isListening = false;
+            _soundLevel = 0.0;
+          });
+        }
+      },
+    );
+  }
+
+  Future<void> _stopListening() async {
+    if (_isListening) {
+      await _speech.stop();
+      if (mounted) {
+        setState(() {
+          _isListening = false;
+          _soundLevel = 0.0;
+        });
+      }
+    }
+  }
+
+  void _showVoiceNotice(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+  }
+
   bool get _isStreaming => _messages.isNotEmpty && _messages.last['streaming'] == true;
 
   Future<void> _sendMessage([String? textToSend]) async {
+    if (_isListening) {
+      await _stopListening();
+      if (!mounted) return;
+    }
     final text = (textToSend ?? _msgCtrl.text).trim();
     if (text.isEmpty || _isBusy) return;
 
@@ -540,52 +673,136 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _composer(ColorScheme cs) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 10, 10),
       decoration: BoxDecoration(
         color: cs.surface,
         border: Border(top: BorderSide(color: cs.outlineVariant)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: TextField(
-              controller: _msgCtrl,
-              minLines: 1,
-              maxLines: 4,
-              textInputAction: TextInputAction.send,
-              style: const TextStyle(fontSize: 15.5),
-              decoration: InputDecoration(
-                hintText: 'ถามเรื่องงานวิจัยหรือระเบียบ…',
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(26)),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(26),
-                  borderSide: BorderSide(color: cs.outlineVariant),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(26),
-                  borderSide: const BorderSide(color: AppColors.goldBright, width: 2),
+          if (_isListening)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFD93025).withValues(alpha: isDark ? 0.22 : 0.10),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFD93025).withValues(alpha: 0.45)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD93025),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFD93025).withValues(alpha: 0.5),
+                          blurRadius: 4 + _soundLevel,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'กำลังฟังเสียงพูด (ไทย/อังกฤษ)… พูดคำถามได้เลย',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFB3261E),
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _stopListening,
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFFB3261E),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text('หยุด', style: TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                ],
+              ),
+            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _msgCtrl,
+                  minLines: 1,
+                  maxLines: 4,
+                  textInputAction: TextInputAction.send,
+                  style: const TextStyle(fontSize: 15.5),
+                  decoration: InputDecoration(
+                    hintText: _isListening ? 'กำลังรับเสียงพูด…' : 'ถามเรื่องงานวิจัยหรือระเบียบ…',
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(26)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(26),
+                      borderSide: BorderSide(
+                        color: _isListening ? const Color(0xFFD93025) : cs.outlineVariant,
+                        width: _isListening ? 1.8 : 1.0,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(26),
+                      borderSide: BorderSide(
+                        color: _isListening ? const Color(0xFFD93025) : AppColors.goldBright,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  onSubmitted: (_) => _sendMessage(),
                 ),
               ),
-              onSubmitted: (_) => _sendMessage(),
-            ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 50,
-            height: 50,
-            child: IconButton.filled(
-              style: IconButton.styleFrom(
-                backgroundColor: AppColors.goldBright,
-                foregroundColor: AppColors.onGold,
-                disabledBackgroundColor: cs.outlineVariant,
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 48,
+                height: 48,
+                child: IconButton.filledTonal(
+                  style: IconButton.styleFrom(
+                    backgroundColor: _isListening
+                        ? const Color(0xFFD93025)
+                        : cs.primary.withValues(alpha: isDark ? 0.25 : 0.12),
+                    foregroundColor: _isListening ? Colors.white : cs.primary,
+                    side: BorderSide(
+                      color: _isListening
+                          ? const Color(0xFFD93025)
+                          : cs.primary.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  tooltip: _isListening ? 'หยุดฟังเสียง' : 'พูดคำถามด้วยไมโครโฟน',
+                  icon: Icon(_isListening ? Icons.stop_rounded : Icons.mic_rounded, size: 22),
+                  onPressed: _isBusy ? null : _toggleListening,
+                ),
               ),
-              tooltip: 'ส่ง',
-              icon: const Icon(Icons.send_rounded, size: 22),
-              onPressed: _isBusy ? null : () => _sendMessage(),
-            ),
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 50,
+                height: 50,
+                child: IconButton.filled(
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.goldBright,
+                    foregroundColor: AppColors.onGold,
+                    disabledBackgroundColor: cs.outlineVariant,
+                  ),
+                  tooltip: 'ส่ง',
+                  icon: const Icon(Icons.send_rounded, size: 22),
+                  onPressed: _isBusy ? null : () => _sendMessage(),
+                ),
+              ),
+            ],
           ),
         ],
       ),

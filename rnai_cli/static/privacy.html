@@ -160,12 +160,13 @@
     <h3>2. ข้อมูลที่เราไม่ได้เก็บ</h3>
     <ul>
       <li><strong>ไม่บังคับสมัครสมาชิกหรือเข้าสู่ระบบด้วยบัญชีส่วนตัว</strong> — เราไม่เก็บชื่อ-นามสกุล เลขประจำตัวนักศึกษา อีเมล เบอร์โทรศัพท์ หรือรหัสผ่านบัญชีส่วนตัว</li>
-      <li><strong>ไม่มีโฆษณาและการติดตามพฤติกรรม</strong> — ไม่ใช้ SDK โฆษณา ไม่เก็บตัวระบุอุปกรณ์เพื่อการโฆษณา (IDFA/AAID) ไม่เก็บพิกัด GPS รายชื่อผู้ติดต่อ รูปภาพ หรือไมโครโฟน</li>
+      <li><strong>ไม่มีโฆษณาและการติดตามพฤติกรรม</strong> — ไม่ใช้ SDK โฆษณา ไม่เก็บตัวระบุอุปกรณ์เพื่อการโฆษณา (IDFA/AAID) ไม่เก็บพิกัด GPS รายชื่อผู้ติดต่อ หรือรูปภาพ</li>
     </ul>
 
     <h3>3. ข้อมูลที่ประมวลผลเพื่อการทำงานของแอป</h3>
     <ul>
       <li><strong>การใช้งานแบบออฟไลน์ (ทำเนียบงานวิจัย 872 เรื่อง และคู่มือ 83 เรื่อง):</strong> ค้นหาและแสดงผลบนอุปกรณ์ของท่านทั้งหมด 100% ไม่มีการส่งข้อมูลออกนอกเครื่อง</li>
+      <li><strong>ไมโครโฟนและการรู้จำเสียงพูด (Voice-to-Text):</strong> แอปขอสิทธิ์ไมโครโฟนและการรู้จำเสียงเฉพาะเมื่อท่านแตะปุ่มไมโครโฟน เพื่อแปลงเสียงพูดเป็นข้อความคำถามผ่านระบบของอุปกรณ์ (Apple Speech / Google Speech) เท่านั้น <strong>ไม่มีการบันทึก จัดเก็บ หรืออัปโหลดไฟล์เสียงไปยังเซิร์ฟเวอร์ของเรา</strong></li>
       <li><strong>ผู้ช่วยสืบค้น AI (โหมดออนไลน์):</strong> ข้อความคำถามที่ท่านพิมพ์และบริบทบทสนทนาในเซสชันนั้น จะถูกส่งผ่านการเชื่อมต่อที่เข้ารหัส (HTTPS) ไปยังเซิร์ฟเวอร์วิจัยของเรา เพื่อค้นหาจากคลังข้อมูลและประมวลผลคำตอบผ่านผู้ให้บริการโมเดล AI (Google Gemini API, Groq API หรือโมเดลภายในเครื่องเซิร์ฟเวอร์) เพื่อสร้างคำตอบทางวิชาการเท่านั้น <em>กรุณาหลีกเลี่ยงการพิมพ์ข้อมูลส่วนบุคคลที่อ่อนไหวในช่องแชท</em></li>
       <li><strong>การบันทึกค่าบนเครื่อง (Local Storage):</strong> ค่าตั้งค่าแอป (เช่น ที่อยู่เซิร์ฟเวอร์ รหัสเข้าใช้งาน ธีมสี ขนาดตัวอักษร) ถูกเก็บไว้เฉพาะในหน่วยความจำของอุปกรณ์ท่านเท่านั้น</li>
     </ul>
@@ -186,13 +187,14 @@
 
     <h3>1. Information We Do Not Collect</h3>
     <ul>
-      <li>No personal account registration is required. We do not collect your name, student ID, email address, phone number, precise location, contacts, photos, microphone audio, or advertising identifiers.</li>
+      <li>No personal account registration is required. We do not collect your name, student ID, email address, phone number, precise location, contacts, photos, or advertising identifiers.</li>
       <li>We do not serve third-party advertisements and do not sell, rent, or share user data with data brokers or marketers.</li>
     </ul>
 
     <h3>2. How Data Is Processed</h3>
     <ul>
       <li><strong>On-Device Offline Features:</strong> Searching the built-in research catalog (872 records) and graduate study guides (83 documents) runs entirely offline on your device without transmitting data externally.</li>
+      <li><strong>Microphone &amp; Speech Recognition (Optional Voice Input):</strong> Microphone and speech recognition permissions are requested strictly when you tap the microphone button to dictate questions into text via the operating system's speech engine (Apple Speech / Google Speech). <strong>We never record, store, or transmit raw audio files to our servers.</strong></li>
       <li><strong>Online AI Search Assistant:</strong> When you choose to use the online AI chat feature (protected by a research access code), your query text and current session context are transmitted over encrypted HTTPS to our research backend and processed via AI inference providers (Google Gemini API, Groq API, or local Ollama models) solely to generate academic responses grounded in our indexed catalog. Please do not enter sensitive personal information in chat prompts.</li>
       <li><strong>Local Preferences:</strong> App settings (server URL, access code, display preferences) are stored locally on your device using standard OS preferences (<code>UserDefaults</code> on iOS / <code>SharedPreferences</code> on Android) and are never used for cross-app tracking.</li>
     </ul>

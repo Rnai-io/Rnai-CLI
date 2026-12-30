@@ -697,6 +697,7 @@ function quickAsk(t) { $('input').value = t; sendMsg(); }
 
 async function sendMsg() {
   if (busy) return;
+  if (typeof stopVoiceInput === 'function') stopVoiceInput();
   const text = $('input').value.trim();
   if (!text) return;
 
@@ -743,6 +744,84 @@ function autoGrow() {
   const el = $('input');
   el.style.height = 'auto';
   el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+}
+
+// ── พิมพ์ด้วยเสียง (Web Speech API) ───────────────────────────────────────
+let voiceRec = null;
+let voiceListening = false;
+let voiceBaseText = '';
+
+function setVoiceUi(listening) {
+  voiceListening = listening;
+  const btn = $('micBtn');
+  const banner = $('voiceBanner');
+  if (btn) {
+    btn.classList.toggle('listening', listening);
+    btn.title = listening ? 'หยุดฟังเสียง' : 'พูดคำถามด้วยไมโครโฟน';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  if (banner) banner.classList.toggle('show', listening);
+}
+
+function stopVoiceInput() {
+  if (voiceRec && voiceListening) {
+    try { voiceRec.stop(); } catch (_) {}
+  }
+  setVoiceUi(false);
+}
+
+function toggleVoiceInput() {
+  if (busy) return;
+  if (voiceListening) {
+    stopVoiceInput();
+    return;
+  }
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    alert('เบราว์เซอร์นี้ยังไม่รองรับการพิมพ์ด้วยเสียง แนะนำใช้ Safari / Chrome รุ่นล่าสุด หรือเปิดผ่านแอป STOU Helper ครับ');
+    return;
+  }
+  if (!voiceRec) {
+    voiceRec = new SpeechRec();
+    voiceRec.lang = 'th-TH';
+    voiceRec.interimResults = true;
+    voiceRec.continuous = false;
+    voiceRec.maxAlternatives = 1;
+
+    voiceRec.onresult = (evt) => {
+      let transcript = '';
+      for (let i = 0; i < evt.results.length; i++) {
+        transcript += evt.results[i][0].transcript;
+      }
+      const spoken = transcript.trim();
+      const inputEl = $('input');
+      if (inputEl) {
+        inputEl.value = voiceBaseText
+          ? (spoken ? `${voiceBaseText} ${spoken}` : voiceBaseText)
+          : spoken;
+        autoGrow();
+      }
+    };
+    voiceRec.onerror = (evt) => {
+      setVoiceUi(false);
+      if (evt.error === 'not-allowed' || evt.error === 'service-not-allowed') {
+        alert('กรุณาอนุญาตสิทธิ์การใช้ไมโครโฟนในเบราว์เซอร์ก่อนใช้งานครับ');
+      }
+    };
+    voiceRec.onend = () => {
+      setVoiceUi(false);
+      const inputEl = $('input');
+      if (inputEl) inputEl.focus();
+    };
+  }
+  const inputEl = $('input');
+  voiceBaseText = inputEl ? inputEl.value.trim() : '';
+  try {
+    setVoiceUi(true);
+    voiceRec.start();
+  } catch (_) {
+    setVoiceUi(false);
+  }
 }
 
 $('input').addEventListener('input', autoGrow);

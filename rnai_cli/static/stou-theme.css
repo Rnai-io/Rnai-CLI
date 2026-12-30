@@ -752,6 +752,81 @@ td { border-bottom: 1px solid var(--line); }
 #send:disabled { opacity: .45; cursor: default; box-shadow: none; }
 #send svg { width: 21px; height: 21px; }
 
+/* Microphone Voice-to-Text Button & Listening Banner */
+#micBtn {
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--brand-tint) !important;
+  color: var(--brand) !important;
+  border: 1.5px solid rgba(11, 93, 54, .32) !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform .15s ease, background .15s ease, color .15s ease;
+}
+#micBtn:hover:not(:disabled) { transform: scale(1.04); border-color: var(--brand) !important; }
+#micBtn:active:not(:disabled) { transform: scale(.95); }
+#micBtn:disabled { opacity: .45; cursor: default; }
+#micBtn svg { width: 20px; height: 20px; }
+#micBtn.listening {
+  background: #D93025 !important;
+  color: #fff !important;
+  border-color: #D93025 !important;
+  animation: micPulse 1.3s ease-in-out infinite;
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 48, 37, .45); }
+  50% { box-shadow: 0 0 0 9px rgba(217, 48, 37, 0); }
+}
+.voice-banner {
+  display: none;
+  max-width: 800px;
+  margin: 0 auto 8px;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: rgba(217, 48, 37, .10);
+  border: 1px solid rgba(217, 48, 37, .35);
+  color: #B3261E;
+  font-size: 13px;
+  font-weight: 600;
+  align-items: center;
+  gap: 10px;
+}
+.voice-banner.show { display: flex; }
+.voice-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #D93025;
+  flex-shrink: 0;
+  animation: micPulse 1.2s infinite;
+}
+.voice-text { flex: 1; }
+.voice-stop {
+  background: transparent;
+  border: 1px solid rgba(179, 38, 30, .4);
+  color: #B3261E;
+  border-radius: 99px;
+  padding: 2px 12px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+:root[data-theme="dark"] .voice-banner {
+  background: rgba(217, 48, 37, .22);
+  color: #FFB4AB;
+}
+:root[data-theme="dark"] .voice-stop {
+  color: #FFB4AB;
+  border-color: rgba(255, 180, 171, .45);
+}
+
 /* ── Settings Modal (2-Tab Material 3 Dialog Matching Mobile) ────────────── */
 .stou-modal-bg {
   position: fixed;

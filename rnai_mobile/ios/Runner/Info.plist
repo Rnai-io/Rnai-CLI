@@ -72,8 +72,8 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Rnai ต้องการเข้าถึงไมโครโฟนเพื่อบันทึกเสียงและแปลงเป็นข้อความในการสนทนา</string>
+	<string>STOU Helper ต้องการเข้าถึงไมโครโฟนเพื่อรับเสียงพูดและแปลงเป็นข้อความคำถามสำหรับผู้ช่วยสืบค้น AI</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Rnai ต้องการใช้ระบบรู้จำเสียงเพื่อแปลเสียงพูดเป็นข้อความ</string>
+	<string>STOU Helper ต้องการใช้ระบบรู้จำเสียงพูดเพื่อแปลงเสียงของท่านเป็นข้อความในช่องแชท</string>
 </dict>
 </plist>
