@@ -2,11 +2,13 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
+import '../services/app_prefs.dart';
 import '../theme/app_theme.dart';
 
 class SettingsDialog extends StatefulWidget {
   final ApiService apiService;
-  const SettingsDialog({super.key, required this.apiService});
+  final AppPrefs appPrefs;
+  const SettingsDialog({super.key, required this.apiService, required this.appPrefs});
 
   @override
   State<SettingsDialog> createState() => _SettingsDialogState();
@@ -141,10 +143,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
         ),
         child: const Row(
           children: [
-            Icon(Icons.tune_rounded, color: Colors.white),
+            Icon(Icons.settings_outlined, color: Colors.white),
             SizedBox(width: 10),
-            Text('ตั้งค่าการเชื่อมต่อ',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
+            Text('ตั้งค่า STOU Helper',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
           ],
         ),
       ),
@@ -154,7 +156,69 @@ class _SettingsDialogState extends State<SettingsDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
-            const Text('เซิร์ฟเวอร์', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+            const Text('ธีมสีหน้าจอ', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  avatar: const Icon(Icons.light_mode_outlined, size: 16),
+                  label: const Text('สว่าง'),
+                  selected: widget.appPrefs.themeMode == ThemeMode.light,
+                  showCheckmark: false,
+                  onSelected: (_) async {
+                    await widget.appPrefs.setThemeMode(ThemeMode.light);
+                    if (mounted) setState(() {});
+                  },
+                ),
+                ChoiceChip(
+                  avatar: const Icon(Icons.dark_mode_outlined, size: 16),
+                  label: const Text('มืด'),
+                  selected: widget.appPrefs.themeMode == ThemeMode.dark,
+                  showCheckmark: false,
+                  onSelected: (_) async {
+                    await widget.appPrefs.setThemeMode(ThemeMode.dark);
+                    if (mounted) setState(() {});
+                  },
+                ),
+                ChoiceChip(
+                  label: const Text('ตามระบบ'),
+                  selected: widget.appPrefs.themeMode == ThemeMode.system,
+                  showCheckmark: false,
+                  onSelected: (_) async {
+                    await widget.appPrefs.setThemeMode(ThemeMode.system);
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            const Text('ขนาดตัวอักษร', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: const [
+                ('เล็ก', 0.92),
+                ('ปกติ', 1.0),
+                ('ใหญ่', 1.10),
+                ('ใหญ่มาก', 1.20),
+              ].map((opt) {
+                final sel = (widget.appPrefs.fontScale - opt.$2).abs() < 0.03;
+                return ChoiceChip(
+                  label: Text(opt.$1),
+                  selected: sel,
+                  showCheckmark: false,
+                  onSelected: (_) async {
+                    await widget.appPrefs.setFontScale(opt.$2);
+                    if (mounted) setState(() {});
+                  },
+                );
+              }).toList(),
+            ),
+            const Divider(height: 24),
+            const Text('เซิร์ฟเวอร์', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

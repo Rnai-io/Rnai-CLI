@@ -132,11 +132,11 @@ class AppTheme {
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       textTheme: baseText.copyWith(
-        bodyLarge: baseText.bodyLarge?.copyWith(fontSize: 16, height: 1.6),
-        bodyMedium: baseText.bodyMedium?.copyWith(fontSize: 15, height: 1.6),
-        bodySmall: baseText.bodySmall?.copyWith(fontSize: 13, height: 1.5, color: sub),
-        titleMedium: baseText.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w700, height: 1.45),
-        labelLarge: baseText.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+        bodyLarge: baseText.bodyLarge?.copyWith(fontSize: 14.5, height: 1.55),
+        bodyMedium: baseText.bodyMedium?.copyWith(fontSize: 14, height: 1.55),
+        bodySmall: baseText.bodySmall?.copyWith(fontSize: 12.5, height: 1.45, color: sub),
+        titleMedium: baseText.titleMedium?.copyWith(fontSize: 15, fontWeight: FontWeight.w700, height: 1.4),
+        labelLarge: baseText.labelLarge?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.green800,

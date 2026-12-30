@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/api_service.dart';
+import '../services/app_prefs.dart';
 import '../theme/app_theme.dart';
 import '../widgets/settings_dialog.dart';
 import 'chat_screen.dart';
@@ -11,7 +12,8 @@ import 'guide_screen.dart';
 
 class MainShell extends StatefulWidget {
   final ApiService apiService;
-  const MainShell({super.key, required this.apiService});
+  final AppPrefs appPrefs;
+  const MainShell({super.key, required this.apiService, required this.appPrefs});
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -29,7 +31,7 @@ class _MainShellState extends State<MainShell> {
   void _openSettings() {
     showDialog(
       context: context,
-      builder: (_) => SettingsDialog(apiService: widget.apiService),
+      builder: (_) => SettingsDialog(apiService: widget.apiService, appPrefs: widget.appPrefs),
     ).then((_) => setState(() {}));
   }
 
@@ -42,7 +44,7 @@ class _MainShellState extends State<MainShell> {
     return Scaffold(
       appBar: AppBar(
         systemOverlayStyle: SystemUiOverlayStyle.light,
-        toolbarHeight: 72,
+        toolbarHeight: 78,
         titleSpacing: 12,
         flexibleSpace: Container(
           decoration: BoxDecoration(
@@ -67,22 +69,50 @@ class _MainShellState extends State<MainShell> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'STOU มหาวิทยาลัยสุโขทัยธรรมาธิราช',
+                    'STOU',
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      height: 1.1,
+                      letterSpacing: 0.4,
+                    ),
                   ),
+                  const SizedBox(height: 1),
+                  const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'มหาวิทยาลัยสุโขทัยธรรมาธิราช',
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
-                    child: Text(
-                      _titles[_currentIndex],
+                    child: Align(
                       key: ValueKey(_currentIndex),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFFFFE9A8),
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _titles[_currentIndex],
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontSize: 11.2,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFFFFE9A8),
+                            height: 1.2,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -98,43 +128,47 @@ class _MainShellState extends State<MainShell> {
                 : needsCode
                     ? 'ต้องใส่รหัสเข้าใช้ในหน้าตั้งค่า'
                     : 'ใช้งานแบบออฟไลน์ (คลังในเครื่อง)',
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: online
-                          ? const Color(0xFF7CF0A8)
-                          : needsCode
-                              ? AppColors.goldBright
-                              : const Color(0xFFBFC8C2),
-                      shape: BoxShape.circle,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(99),
+              onTap: _openSettings,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: online
+                            ? const Color(0xFF7CF0A8)
+                            : needsCode
+                                ? AppColors.goldBright
+                                : const Color(0xFFBFC8C2),
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    online ? 'ออนไลน์' : (needsCode ? 'ใส่รหัส' : 'ออฟไลน์'),
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
-                  ),
-                ],
+                    const SizedBox(width: 5),
+                    Text(
+                      online ? 'ออนไลน์' : (needsCode ? 'ใส่รหัส' : 'ออฟไลน์'),
+                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.tune_rounded, color: Colors.white),
+            icon: const Icon(Icons.settings_outlined, color: Colors.white, size: 22),
             tooltip: 'ตั้งค่าระบบ',
             onPressed: _openSettings,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 2),
         ],
       ),
       body: IndexedStack(
