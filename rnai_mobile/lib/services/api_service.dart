@@ -276,4 +276,34 @@ class ApiService {
       return false;
     }
   }
+
+  /// ดึงรายการวิจัยที่บันทึกไว้ (Shortlist เฉพาะของผู้ใช้คนนี้)
+  Future<List<Map<String, dynamic>>> getShortlist() async {
+    final uri = Uri.parse('$_baseUrl/api/scholar/shortlist');
+    try {
+      final res = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final d = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+        final raw = d['items'] as List<dynamic>? ?? [];
+        return raw.whereType<Map<String, dynamic>>().toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  /// ดึงรายการโครงการวิจัย (มาตรฐาน + โครงการของผู้ใช้คนนี้)
+  Future<Map<String, List<Map<String, dynamic>>>> getProjects() async {
+    final uri = Uri.parse('$_baseUrl/api/scholar/projects');
+    try {
+      final res = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final d = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+        return {
+          'standard': (d['standard'] as List<dynamic>? ?? []).whereType<Map<String, dynamic>>().toList(),
+          'custom': (d['custom'] as List<dynamic>? ?? []).whereType<Map<String, dynamic>>().toList(),
+        };
+      }
+    } catch (_) {}
+    return {'standard': [], 'custom': []};
+  }
 }

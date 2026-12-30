@@ -10,13 +10,14 @@ import '../services/api_service.dart';
 import '../services/archive_service.dart';
 import '../services/guide_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/markdown_table_view.dart';
 
 class ChatScreen extends StatefulWidget {
   final ApiService apiService;
   const ChatScreen({super.key, required this.apiService});
 
   @override
-  State<ChatScreen> createState() => _ChatScreenState();
+  State<ChatScreen> createState() => ChatScreenState();
 }
 
 class _Suggestion {
@@ -26,7 +27,7 @@ class _Suggestion {
   const _Suggestion(this.icon, this.label, this.prompt);
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class ChatScreenState extends State<ChatScreen> {
   final TextEditingController _msgCtrl = TextEditingController();
   final ScrollController _scrollCtrl = ScrollController();
   final ArchiveService _archive = ArchiveService();
@@ -428,6 +429,22 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
+  /// ให้แท็บ "ประวัติ/ค้น" สั่งเปิดบทสนทนาเดิมขึ้นมาสานต่อในแท็บผู้ช่วยได้ทันที
+  void openExternalSession(String sessionId, List<Map<String, dynamic>> messages) {
+    _stopListening();
+    setState(() {
+      _sessionId = sessionId;
+      _messages
+        ..clear()
+        ..addAll(messages);
+    });
+    _scrollToBottom();
+  }
+
+  void startNewChatExternal() => _newChat();
+
+  void askExternal(String prompt) => _sendMessage(prompt);
+
   Future<void> _openHistorySheet() async {
     if (!widget.apiService.isOnline) {
       _showVoiceNotice('กรุณาเชื่อมต่อเซิร์ฟเวอร์ (ใส่รหัสเข้าใช้ในตั้งค่า) เพื่อดูประวัติแชทที่ซิงค์ไว้');
@@ -613,14 +630,30 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           child: SelectableText(
             m['content'] ?? '',
-            style: TextStyle(fontSize: 15.5, height: 1.55, color: cs.onPrimary),
+            style: TextStyle(fontSize: 14.5, height: 1.5, color: cs.onPrimary),
           ),
         ),
       );
     }
 
     final body = TextStyle(
-        fontSize: 15, height: 1.7, color: cs.onSurface, fontFamilyFallback: AppTheme.thaiFontFallbacks);
+        fontSize: 14, height: 1.6, color: cs.onSurface, fontFamilyFallback: AppTheme.thaiFontFallbacks);
+    final cleanedContent = _cleanMarkdownContent(m['content'] ?? '');
+    final segments = splitMarkdownWithTables(cleanedContent);
+    final mdStyle = MarkdownStyleSheet.fromTheme(theme).copyWith(
+      p: body,
+      listBullet: body,
+      // เลขข้อสองหลัก ("18.") ต้องมีที่พอ — ค่าเดิม 24 ทำให้เลขถูกตัดขึ้นบรรทัดใหม่
+      listIndent: 32,
+      strong: body.copyWith(fontWeight: FontWeight.w700),
+      h1: body.copyWith(fontSize: 16.5, fontWeight: FontWeight.w800, color: cs.primary),
+      h2: body.copyWith(fontSize: 15.5, fontWeight: FontWeight.w800, color: cs.primary),
+      h3: body.copyWith(fontSize: 14.8, fontWeight: FontWeight.w800, color: cs.primary, height: 1.5),
+      a: TextStyle(color: cs.primary, fontWeight: FontWeight.w700, decoration: TextDecoration.underline),
+      tableBody: TextStyle(fontSize: 13, color: cs.onSurface),
+      tableHead: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: cs.primary),
+      blockSpacing: 8,
+    );
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
@@ -648,35 +681,27 @@ class _ChatScreenState extends State<ChatScreen> {
                 const SizedBox(width: 5),
                 Text(isOffline ? 'ผู้ช่วยสืบค้น · ออฟไลน์' : 'ผู้ช่วยสืบค้น',
                     style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: isOffline ? cs.secondary : cs.primary)),
               ],
             ),
             const SizedBox(height: 6),
-            MarkdownBody(
-              data: _cleanMarkdownContent(m['content'] ?? ''),
-              selectable: true,
-              styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
-                p: body,
-                listBullet: body,
-                // เลขข้อสองหลัก ("18.") ต้องมีที่พอ — ค่าเดิม 24 ทำให้เลขถูกตัดขึ้นบรรทัดใหม่
-                listIndent: 36,
-                strong: body.copyWith(fontWeight: FontWeight.w700),
-                h1: body.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: cs.primary),
-                h2: body.copyWith(fontSize: 17, fontWeight: FontWeight.w800, color: cs.primary),
-                h3: body.copyWith(fontSize: 16, fontWeight: FontWeight.w800, color: cs.primary, height: 1.6),
-                a: TextStyle(color: cs.primary, fontWeight: FontWeight.w700, decoration: TextDecoration.underline),
-                tableBody: TextStyle(fontSize: 13, color: cs.onSurface),
-                tableHead: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: cs.primary),
-                blockSpacing: 10,
-              ),
-              onTapLink: (text, href, title) {
-                if (href != null && href.isNotEmpty) {
-                  launchUrl(Uri.parse(href), mode: LaunchMode.externalApplication);
-                }
-              },
-            ),
+            ...segments.map((seg) {
+              if (seg.table != null) {
+                return StouMarkdownTableView(table: seg.table!);
+              }
+              return MarkdownBody(
+                data: seg.markdown ?? '',
+                selectable: true,
+                styleSheet: mdStyle,
+                onTapLink: (text, href, title) {
+                  if (href != null && href.isNotEmpty) {
+                    launchUrl(Uri.parse(href), mode: LaunchMode.externalApplication);
+                  }
+                },
+              );
+            }),
           ],
         ),
       ),

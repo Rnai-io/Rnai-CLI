@@ -9,6 +9,7 @@ import '../widgets/settings_dialog.dart';
 import 'chat_screen.dart';
 import 'catalog_screen.dart';
 import 'guide_screen.dart';
+import 'history_screen.dart';
 
 class MainShell extends StatefulWidget {
   final ApiService apiService;
@@ -21,18 +22,24 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
+  final GlobalKey<ChatScreenState> _chatKey = GlobalKey<ChatScreenState>();
+  final GlobalKey<HistoryScreenState> _historyKey = GlobalKey<HistoryScreenState>();
 
   static const _titles = [
     'ผู้ช่วยสืบค้น · บัณฑิต เทคโนโลยีฯ มสธ.',
     'ทำเนียบงานวิจัย 872 เรื่อง',
     'คู่มือ & หลักสูตร 14 หมวด (83 เรื่อง)',
+    'ประวัติแชท · โครงการ & รายการที่เก็บไว้',
   ];
 
   void _openSettings() {
     showDialog(
       context: context,
       builder: (_) => SettingsDialog(apiService: widget.apiService, appPrefs: widget.appPrefs),
-    ).then((_) => setState(() {}));
+    ).then((_) {
+      setState(() {});
+      _historyKey.currentState?.refresh();
+    });
   }
 
   @override
@@ -174,9 +181,26 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(
         index: _currentIndex,
         children: [
-          ChatScreen(apiService: widget.apiService),
+          ChatScreen(key: _chatKey, apiService: widget.apiService),
           const CatalogScreen(),
           const GuideScreen(),
+          HistoryScreen(
+            key: _historyKey,
+            apiService: widget.apiService,
+            onOpenSession: (sid, msgs) {
+              _chatKey.currentState?.openExternalSession(sid, msgs);
+              setState(() => _currentIndex = 0);
+            },
+            onQuickAsk: (prompt) {
+              setState(() => _currentIndex = 0);
+              _chatKey.currentState?.askExternal(prompt);
+            },
+            onNewChat: () {
+              _chatKey.currentState?.startNewChatExternal();
+              setState(() => _currentIndex = 0);
+            },
+            onOpenSettings: _openSettings,
+          ),
         ],
       ),
       bottomNavigationBar: DecoratedBox(
@@ -194,6 +218,9 @@ class _MainShellState extends State<MainShell> {
           onDestinationSelected: (idx) {
             HapticFeedback.selectionClick();
             setState(() => _currentIndex = idx);
+            if (idx == 3) {
+              _historyKey.currentState?.refresh();
+            }
           },
           destinations: const [
             NavigationDestination(
@@ -213,6 +240,12 @@ class _MainShellState extends State<MainShell> {
               selectedIcon: Icon(Icons.school_rounded),
               label: 'คู่มือ',
               tooltip: 'คู่มือ & หลักสูตร 14 หมวด (83 เรื่อง)',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.search_rounded),
+              selectedIcon: Icon(Icons.history_rounded),
+              label: 'ประวัติ/ค้น',
+              tooltip: 'ประวัติแชท โครงการ และรายการที่เก็บไว้',
             ),
           ],
         ),
