@@ -1,5 +1,5 @@
 name: rnai_mobile
-description: "A new Flutter project."
+description: "STOU Helper — ผู้ช่วยสืบค้นงานวิจัยและคู่มือบัณฑิตศึกษา มสธ. (คลังวิจัย 872 เรื่อง & คู่มือ 83 เรื่อง)"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

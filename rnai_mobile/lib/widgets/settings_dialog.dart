@@ -1,5 +1,6 @@
 // lib/widgets/settings_dialog.dart
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 
@@ -45,6 +46,13 @@ class _SettingsDialogState extends State<SettingsDialog> {
         _testing = false;
         _result = state;
       });
+    }
+  }
+
+  Future<void> _openExternalUrl(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
   }
 
@@ -159,8 +167,35 @@ class _SettingsDialogState extends State<SettingsDialog> {
               ),
             ),
             const Divider(height: 28),
-            Text('STOU มหาวิทยาลัยสุโขทัยธรรมาธิราช · คลังในเครื่อง 872 เรื่อง · คู่มือ 83 เรื่อง',
-                style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _openExternalUrl('${ApiService.publicUrl}/privacy'),
+                  icon: const Icon(Icons.privacy_tip_outlined, size: 16),
+                  label: const Text('นโยบายความเป็นส่วนตัว', style: TextStyle(fontSize: 12.5)),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _openExternalUrl('${ApiService.publicUrl}/support'),
+                  icon: const Icon(Icons.help_outline_rounded, size: 16),
+                  label: const Text('ช่วยเหลือ / ติดต่อผู้พัฒนา', style: TextStyle(fontSize: 12.5)),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'STOU Helper v1.1.0 · คลังในเครื่อง 872 เรื่อง · คู่มือ 83 เรื่อง\nเครื่องมือเพื่อการวิจัยและสืบค้นบัณฑิตศึกษา (คำตอบจาก AI ควรตรวจสอบกับเอกสารต้นฉบับ)',
+              style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant, height: 1.45),
+            ),
           ],
         ),
       ),

@@ -1,4 +1,4 @@
-package io.rnai.rnai_mobile
+package io.rnai.stouhelper
 
 import io.flutter.embedding.android.FlutterActivity
 

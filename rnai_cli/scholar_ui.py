@@ -682,6 +682,14 @@ class ScholarHandler(BaseHTTPRequestHandler):
             a = _asset("guide.html")
             return self._bytes(*a) if a else self._json({"error": "guide.html not found"}, 404)
 
+        if route in ("/privacy", "/privacy.html"):
+            a = _asset("privacy.html")
+            return self._bytes(*a) if a else self._json({"error": "privacy.html not found"}, 404)
+
+        if route in ("/support", "/support.html"):
+            a = _asset("support.html")
+            return self._bytes(*a) if a else self._json({"error": "support.html not found"}, 404)
+
         if route in (
             "/scholar.js", "/style.css", "/stou-theme.css", "/stou-ui.js", "/stou-auth.js",
             "/stou_research_2555_2569.csv", "/edtech_stou_2555_2569.csv",
