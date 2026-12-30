@@ -1,4 +1,5 @@
 // lib/screens/main_shell.dart
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/api_service.dart';
@@ -20,9 +21,9 @@ class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
   static const _titles = [
-    'ผู้ช่วยสืบค้น',
-    'ทำเนียบงานวิจัย 794 เรื่อง',
-    'คู่มือบัณฑิตศึกษา 13 หมวด',
+    'ผู้ช่วยสืบค้น · บัณฑิต เทคโนโลยีฯ มสธ.',
+    'ทำเนียบงานวิจัย 872 เรื่อง',
+    'คู่มือ & หลักสูตร 14 หมวด (83 เรื่อง)',
   ];
 
   void _openSettings() {
@@ -41,7 +42,7 @@ class _MainShellState extends State<MainShell> {
     return Scaffold(
       appBar: AppBar(
         systemOverlayStyle: SystemUiOverlayStyle.light,
-        toolbarHeight: 60,
+        toolbarHeight: 72,
         titleSpacing: 12,
         flexibleSpace: Container(
           decoration: BoxDecoration(
@@ -66,10 +67,10 @@ class _MainShellState extends State<MainShell> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'Rnai Scholar · มสธ.',
+                    'STOU มหาวิทยาลัยสุโขทัยธรรมาธิราช',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
                   ),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
@@ -171,13 +172,13 @@ class _MainShellState extends State<MainShell> {
               icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book_rounded),
               label: 'ทำเนียบ',
-              tooltip: 'ทำเนียบงานวิจัย 794 เรื่อง',
+              tooltip: 'ทำเนียบงานวิจัย 872 เรื่อง',
             ),
             NavigationDestination(
               icon: Icon(Icons.school_outlined),
               selectedIcon: Icon(Icons.school_rounded),
               label: 'คู่มือ',
-              tooltip: 'คู่มือบัณฑิตศึกษา 13 หมวด (61 เรื่อง)',
+              tooltip: 'คู่มือ & หลักสูตร 14 หมวด (83 เรื่อง)',
             ),
           ],
         ),
@@ -186,25 +187,70 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-/// โลโก้ย่อ: สี่เหลี่ยมมุมมนสีทอง + ตัว r สีเขียว (เข้าชุดกับ favicon เว็บ)
-class _StouMark extends StatelessWidget {
+/// ตราประจำมหาวิทยาลัยสุโขทัยธรรมาธิราช พร้อมแสงสีทองวิ่งวนรอบกรอบนอก
+class _StouMark extends StatefulWidget {
   const _StouMark();
 
   @override
+  State<_StouMark> createState() => _StouMarkState();
+}
+
+class _StouMarkState extends State<_StouMark> with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3600),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: const Color(0xFF082B1C),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFDAA520).withValues(alpha: 0.6), width: 1.2),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 6, offset: const Offset(0, 2)),
-        ],
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (context, child) {
+        return Container(
+          width: 48,
+          height: 48,
+          padding: const EdgeInsets.all(2.5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            gradient: SweepGradient(
+              transform: GradientRotation(_ctrl.value * math.pi * 2),
+              colors: const [
+                Color(0xFF9E7714),
+                Color(0xFFC9A227),
+                Color(0xFFFFE98A),
+                Color(0xFFFFFDF0),
+                Color(0xFFFFE98A),
+                Color(0xFF9E7714),
+              ],
+              stops: const [0.0, 0.58, 0.80, 0.89, 0.95, 1.0],
+            ),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 8, offset: const Offset(0, 2)),
+            ],
+          ),
+          child: child,
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(9.5),
+        ),
+        padding: const EdgeInsets.all(2),
+        child: Image.asset('assets/stou_seal_official.png', fit: BoxFit.contain),
       ),
-      padding: const EdgeInsets.all(4.5),
-      child: Image.asset('assets/icon-64.png', fit: BoxFit.contain),
     );
   }
 }

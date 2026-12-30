@@ -7,12 +7,13 @@ def build():
     out_dir = Path("public")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Try importing from rnai_cli.ui
+    # 1. Try copying static assets from rnai_cli.ui
     try:
-        from rnai_cli.ui import HTML, MANIFEST_JSON, SW_JS
-        (out_dir / "index.html").write_text(HTML, encoding="utf-8")
-        (out_dir / "manifest.json").write_text(MANIFEST_JSON, encoding="utf-8")
-        (out_dir / "sw.js").write_text(SW_JS, encoding="utf-8")
+        from rnai_cli.ui import get_static_asset
+        for name in ("index.html", "manifest.json", "sw.js"):
+            asset = get_static_asset(name)
+            if asset:
+                (out_dir / name).write_bytes(asset[0])
         (out_dir / "_redirects").write_text("/*  /index.html  200\n", encoding="utf-8")
         print(f"✅ WebApp static build complete in '{out_dir.resolve()}'")
         return

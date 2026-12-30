@@ -34,8 +34,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
   };
 
   static const _workTypes = [
-    ('both', 'ทั้งหมด (794)'),
-    ('is', 'IS แผน ข (351)'),
+    ('both', 'ทั้งหมด (872)'),
+    ('is', 'IS แผน ข (428)'),
     ('thesis', 'วพ. แผน ก (1)'),
     ('institutional', 'คณาจารย์ (442)'),
   ];

@@ -333,7 +333,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
               SizedBox(height: 6),
               Text(
-                'ค้นคลัง IS/วิทยานิพนธ์ แขนงเทคโนโลยีและสื่อสารการศึกษา 794 เรื่อง และคู่มือระเบียบสำนักบัณฑิตศึกษา',
+                'ค้นคลัง IS/วิทยานิพนธ์ แขนงเทคโนโลยีและสื่อสารการศึกษา 872 เรื่อง และคู่มือ & หลักสูตร 14 หมวด (83 เรื่อง)',
                 style: TextStyle(color: Color(0xFFE8F3EC), fontSize: 14.5, height: 1.6),
               ),
             ],
